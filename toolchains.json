@@ -1,8 +1,8 @@
 {
   "schemaVersion": 2,
   "release": {
-    "tag": "toolchains-2026.12.1",
-    "title": "Move toolchains 2026.12.1",
+    "tag": "toolchains-2026.12.04",
+    "title": "Move toolchains 2026.12.04",
     "notes": "Updates GCC to 16.2.0 move.3 for Windows UCRT64 and both Linux glibc profiles. The Windows package includes the GNU BFD COFF TLS fix for mixed-LTO links."
   },
   "components": {
