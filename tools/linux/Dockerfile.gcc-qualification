@@ -1,0 +1,6 @@
+# Supply the GCC builder image for the same glibc floor through --build-arg BUILDER.
+ARG BUILDER
+FROM ${BUILDER}
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libncurses6 \
+    && rm -rf /var/lib/apt/lists/*

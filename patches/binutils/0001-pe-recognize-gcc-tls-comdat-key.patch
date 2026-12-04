@@ -1,0 +1,16 @@
+--- a/bfd/coffcode.h
++++ b/bfd/coffcode.h
+@@ -1071,8 +1071,11 @@
+ #define TARGET_UNDERSCORE 0
+ #endif
+ 	      /* Is this the name we're looking for ?  */
+-	      if (strcmp (target_name,
+-			  symname + (TARGET_UNDERSCORE ? 1 : 0)) != 0)
++	      const char *key = symname + (TARGET_UNDERSCORE ? 1 : 0);
++	      if (strcmp (target_name, key) != 0
++		  /* GCC appends the $ separator to the .tls$ prefix.  */
++		  && !(startswith (entry->symname, ".tls$$")
++		       && strcmp (target_name + 1, key) == 0))
+ 		{
+ 		  /* Not the name we're looking for */
+ 		  continue;

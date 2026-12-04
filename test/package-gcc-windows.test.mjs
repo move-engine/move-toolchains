@@ -10,6 +10,7 @@ test("requires an explicit GCC install root", () => {
 test("parses the bounded Windows package request", () => {
     const parsed = parseArguments([
         "--install-root", "M:\\gcc install",
+        "--binutils-archive", "M:/binutils-2.47.tar.xz",
         "--source-root", "M:\\gcc source",
         "--builder-root", "M:\\builder",
         "--probe-root", "F:\\src\\nez",
