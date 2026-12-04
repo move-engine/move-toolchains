@@ -1,0 +1,8 @@
+FROM ubuntu@sha256:2edbbc5dc405e9612ba3584ce95480277e3eb374407b5505fe26f17df77c7dbc
+ARG DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        binutils bison build-essential ca-certificates file flex git libgmp-dev \
+        libisl-dev libmpc-dev libmpfr-dev patchelf python3 rsync texinfo xz-utils zlib1g-dev \
+    && rm -rf /var/lib/apt/lists/* \
+    && test "$(getconf GNU_LIBC_VERSION)" = "glibc 2.35"
+WORKDIR /opt/move-toolchains

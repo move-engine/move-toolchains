@@ -3,13 +3,14 @@
 import {spawnSync} from "node:child_process";
 import {cp, mkdir, mkdtemp, readFile, readdir, rm, writeFile} from "node:fs/promises";
 import {tmpdir} from "node:os";
+import {qualifyImportStd} from "./qualify-gcc-import-std.mjs";
 import path from "node:path";
 import process from "node:process";
 import {fileURLToPath} from "node:url";
 
 const scriptPath = fileURLToPath(import.meta.url);
-const expectedRevision = "ced2ae7f6670c0371e0464e5aaa888c44ebd012a";
-const expectedTree = "72b9079edba262c4555fd5eb514d7726c3d15500";
+const expectedRevision = "b0f78bdbd68d027425a72161c7f8e16bbf81b9a5";
+const expectedTree = "44d9fce1df0b23b219c471c23a4aeb1dfe9e05f3";
 const probeRevision = "06105d7c2cc9fa78c6db10231ace8c6847cadb67";
 const systemDlls = new Set([
     "advapi32.dll", "bcrypt.dll", "comdlg32.dll", "crypt32.dll",
@@ -128,7 +129,7 @@ async function compilerIdentity(install, environment) {
     const version = run(compiler, ["--version"], {env: environment});
     const fullVersion = run(compiler, ["-dumpfullversion"], {env: environment});
     const target = run(compiler, ["-dumpmachine"], {env: environment});
-    if (!version.includes("Move GCC 16.2.0 move.2") ||
+    if (!version.includes("Move GCC 16.2.0 move.3") ||
         fullVersion !== "16.2.0" || target !== "x86_64-w64-mingw32") {
         fail(`unexpected Move GCC identity: ${version.split(/\r?\n/)[0]}, ${target}`);
     }
@@ -280,6 +281,7 @@ export async function qualifyWindowsGcc(options) {
     };
     try {
         const identity = await compilerIdentity(install, environment);
+        const linkageCases = await qualifyImportStd(install, source, scratch, environment);
         await ordinaryCases(install, scratch, environment);
         await focusedGccCases(install, source, scratch, environment);
         exactProbe(probeRoot, xmake, install, scratch, environment);
@@ -291,6 +293,7 @@ export async function qualifyWindowsGcc(options) {
             qualification: {
                 schemaVersion: 1,
                 cases: [
+                    ...linkageCases,
                     "c11-smoke", "cxx-smoke", "cxx26-reflection",
                     "cxx20-modules", "imported-namespace-reflection",
                     "gcc-reflect-2", "gcc-reflect-3", "gcc-reflect-4",
