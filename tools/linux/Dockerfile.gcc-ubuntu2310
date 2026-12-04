@@ -19,6 +19,7 @@ RUN sed -i \
         git \
         libgmp-dev \
         libisl-dev \
+        libncurses6 \
         libmpc-dev \
         libmpfr-dev \
         patchelf \
