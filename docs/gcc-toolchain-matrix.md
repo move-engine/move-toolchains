@@ -304,6 +304,15 @@ base and once against the corrected source. All three artifacts independently
 run the positive qualification because they share source but not host runtime
 or packaging behavior.
 
+For GCC 16.2.0 move.3 on Dax, set `MOVE_PR54412_SDE` to the full path
+of Intel SDE 10.13.1's `sde.exe`. The Windows kit archive has SHA-256
+`74e626ede09b0baa5011fc9e51b58627ea92c3fc0bae5fd7db34b490f335f651`.
+The qualifier verifies the executable and runs the original AVX2 alignment
+test with `sde.exe -hsw -- pr54412-overaligned-byref.exe`. The receipt
+and extracted archive evidence record the emulated invocation. All other
+checks run directly on Windows. With the variable unset, the same AVX2
+test runs directly on the host. [Owner decision for move.3](https://github.com/move-engine/move-toolchains/pull/4#issuecomment-7420012086)
+
 ## Clang tools normalization
 
 The existing Clang tools build remains a distinct component and source

@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import {createHash} from "node:crypto";
 import {spawnSync} from "node:child_process";
 import {cp, mkdir, mkdtemp, readFile, readdir, rm, writeFile} from "node:fs/promises";
 import {tmpdir} from "node:os";
@@ -252,9 +253,23 @@ async function win64AlignmentCases(install, source, scratch, environment) {
             fail(`${name} contains the unsafe PR54412 aligned-store sequence`);
         }
     }
-    compileAndRun(compiler, ["-O2", "-mavx2", "-std=gnu++17",
-        "-fno-omit-frame-pointer", path.join(tests, "pr54412-overaligned-byref.C")],
-    path.join(scratch, "pr54412-overaligned-byref.exe"), environment, scratch);
+    const executable = "pr54412-overaligned-byref.exe";
+    run(compiler, ["-O2", "-mavx2", "-std=gnu++17", "-fno-omit-frame-pointer",
+        path.join(tests, "pr54412-overaligned-byref.C"), "-o", executable],
+    {cwd: scratch, env: environment});
+    const emulator = process.env.MOVE_PR54412_SDE;
+    if (!emulator) {
+        run(path.join(scratch, executable), [], {cwd: scratch, env: environment});
+        return {mode: "native", invocation: [executable]};
+    }
+    const sha256 = createHash("sha256").update(await readFile(emulator)).digest("hex");
+    if (sha256 !== "59bededb5c0a0fa73cd94f36f8382efa9b69b78ecb43df9ce151d030d5b420c0") {
+        fail("Unexpected Intel SDE executable for the PR54412 release qualification");
+    }
+    const args = ["-hsw", "--", executable];
+    run(emulator, args, {cwd: scratch, env: environment});
+    return {mode: "emulated", tool: "Intel SDE 10.13.1", sha256,
+        invocation: ["sde.exe", ...args]};
 }
 
 export async function qualifyWindowsGcc(options) {
@@ -285,13 +300,14 @@ export async function qualifyWindowsGcc(options) {
         await ordinaryCases(install, scratch, environment);
         await focusedGccCases(install, source, scratch, environment);
         exactProbe(probeRoot, xmake, install, scratch, environment);
-        await win64AlignmentCases(install, source, scratch, environment);
+        const alignmentExecution = await win64AlignmentCases(install, source, scratch, environment);
         const peImports = await auditWindowsPeTree(install, environment);
         return {
             identity,
             peImports,
             qualification: {
                 schemaVersion: 1,
+                pr54412Execution: alignmentExecution,
                 cases: [
                     ...linkageCases,
                     "c11-smoke", "cxx-smoke", "cxx26-reflection",
