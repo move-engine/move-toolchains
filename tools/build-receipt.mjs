@@ -104,10 +104,12 @@ function isInside(root, candidate) {
         !path.isAbsolute(relative);
 }
 
-function packagedMode(relative, information, kind) {
+function packagedMode(relative, information, kind, profile) {
     if (kind === "directory") return 0o755;
     if (kind === "symlink") return 0o777;
-    const executable = (information.mode & 0o111) !== 0 ||
+    // Windows receipts have no POSIX execute bit. ZIP extractors on Linux can add it.
+    const posixExecutable = profile !== "windows-x86_64-ucrt64" && (information.mode & 0o111) !== 0;
+    const executable = posixExecutable ||
         relative.startsWith("bin/") || /\.(?:exe|dll)$/i.test(relative);
     return executable ? 0o755 : 0o644;
 }
@@ -152,7 +154,7 @@ export async function installedTreeManifest(root, options = {}) {
                 entries.push({
                     path: relative,
                     kind: "file",
-                    mode: packagedMode(relative, information, "file"),
+                    mode: packagedMode(relative, information, "file", options.profile),
                     size: information.size,
                     sha256: await fileDigest(candidate),
                 });
@@ -408,7 +410,7 @@ export function validateBuildReceipt(receipt) {
 }
 
 export async function writeBuildReceipt(install, input) {
-    const installedTree = await installedTreeManifest(install);
+    const installedTree = await installedTreeManifest(install, {profile: input.profile});
     const receipt = validateBuildReceipt({
         ...input,
         schemaVersion: buildReceiptSchemaVersion,
@@ -426,7 +428,7 @@ export async function verifyBuildReceipt(install) {
     if (canonicalJson(receipt) !== receiptText) {
         fail(`${buildReceiptFile} is not canonical JSON`);
     }
-    const actualTree = await installedTreeManifest(install);
+    const actualTree = await installedTreeManifest(install, {profile: receipt.profile});
     if (actualTree.digest !== receipt.installedTree.digest ||
         canonicalJson(actualTree.entries) !==
             canonicalJson(receipt.installedTree.entries)) {

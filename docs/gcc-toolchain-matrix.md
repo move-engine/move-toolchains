@@ -47,8 +47,8 @@ exists on trunk feature commit
 `move` commit `f6dab223ec6724569a214a0f3c5d8f9c391bfbdf`. Its GCC 16.2 backport is
 commit `ced2ae7f6670c0371e0464e5aaa888c44ebd012a` on
 `releases/move-gcc-16.2.0`, based directly on official release commit
-`78d4ac73dd391005b895a6148cd9831e28e1208b`. All three GCC 16.2 profile
-artifacts must pin that one backport commit. Future updates merge a new
+`78d4ac73dd391005b895a6148cd9831e28e1208b`. The move.3 archives for all three profiles additionally include the imported
+local-static fixes through `b0f78bdbd68d027425a72161c7f8e16bbf81b9a5`. Future updates merge a new
 upstream trunk checkpoint into `move`, resolve each feature independently,
 and cut a new exact release line when packages are promoted. None of these
 operations changes mirrored `master`.
