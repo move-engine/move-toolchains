@@ -53,6 +53,17 @@ upstream trunk checkpoint into `move`, resolve each feature independently,
 and cut a new exact release line when packages are promoted. None of these
 operations changes mirrored `master`.
 
+## Windows GCC bootstrap
+
+From the object directory, invoke the prepared GCC configure script by its
+relative path. In the planned workspace layout, the command starts with
+`../../source/gcc/configure` from `build/gcc`. Pass the Windows recipe's
+configure arguments. GCC uses the source path in generated input files.
+The native `gengtype.exe` reads these files directly, so an MSYS drive
+prefix such as `/d/` in `gcc/gtyp-input.list` causes stage 1 to fail even
+when the named header exists. Relative paths work in both MSYS and native
+Windows file I/O.
+
 ## Manifest layers
 
 The checked-in manifest owns immutable derivation inputs:
