@@ -1,11 +1,10 @@
 import std;
-#ifdef IMPORT_FIRST
 import first;
-#else
-bool first();
-#endif
+
 int main()
 {
-    return first() && std::format("{:?}", "two") == "\"two\"" ? 0 : 1;
+    const auto context = std::format("{}\n\tcontext: {}:{}:{} [{}]",
+                                     "failure", "move.cpp", 12, 3, "run");
+    return first() && std::format("{:?}", "two") == "\"two\"" &&
+           context == "failure\n\tcontext: move.cpp:12:3 [run]" ? 0 : 1;
 }
-

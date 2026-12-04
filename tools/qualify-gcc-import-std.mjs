@@ -28,7 +28,7 @@ export async function qualifyImportStd(install, source, scratch, env) {
         compile([...modules, ...flags, "-x", "c++", "-c", file, "-o", obj]);
     unit(path.join(install, "include/c++/16.2.0/bits/std.cc"), "std.o");
     unit(path.join(fixtures, "fromstd.cppm"), "fromstd.o");
-    unit(path.join(fixtures, "importstd.cpp"), "importstd.o", ["-DIMPORT_FIRST"]);
+    unit(path.join(fixtures, "importstd.cpp"), "importstd.o");
     linkAndRun("format", ["fromstd.o", "importstd.o", "std.o"]);
     cases.push("import-std-two-format-strings");
 
