@@ -21,7 +21,7 @@
       "version": "2.47"
     }
   ],
-  "packageRevision": "move.3",
+  "packageRevision": "move.4",
   "profile": {
     "builder": {
       "bootstrapRuntimePackages": [
@@ -252,7 +252,7 @@
         "id": "prepare-gcc",
         "operations": [
           {
-            "expectedTree": "44d9fce1df0b23b219c471c23a4aeb1dfe9e05f3",
+            "expectedTree": "2a7e4662274498eec88d35701dd1701364fef6a0",
             "id": "prepare-gcc.apply-exact-patch-set",
             "kind": "apply-exact-patch-set",
             "mode": "git-apply-three-way-index",
@@ -317,7 +317,7 @@
               "--with-mpfr=@install@",
               "--with-mpc=@install@",
               "--with-isl=@install@",
-              "--with-pkgversion=Move GCC 16.2.0 move.3",
+              "--with-pkgversion=Move GCC 16.2.0 move.4",
               "--with-bugurl=https://github.com/move-engine/gcc/issues",
               "--with-gnu-as",
               "--with-gnu-ld",
@@ -414,13 +414,14 @@
     "patchRevisions": [
       "ced2ae7f6670c0371e0464e5aaa888c44ebd012a",
       "8c599a8ea8795a9a777b583b520bc5b59249613b",
-      "b0f78bdbd68d027425a72161c7f8e16bbf81b9a5"
+      "b0f78bdbd68d027425a72161c7f8e16bbf81b9a5",
+      "12af082a5ce26a882b3370e16da8d2143e8a7f10"
     ],
     "repository": "https://github.com/move-engine/gcc.git",
-    "revision": "b0f78bdbd68d027425a72161c7f8e16bbf81b9a5",
-    "tree": "088f8b44d9b868b1dd360e8d1e7fb9efc0fa2291",
+    "revision": "12af082a5ce26a882b3370e16da8d2143e8a7f10",
+    "tree": "665018d7cc47f3e1d5ab00045d5dc7656311ed7a",
     "upstreamBaseRevision": "78d4ac73dd391005b895a6148cd9831e28e1208b"
   },
-  "sourceDateEpoch": 1796346689,
+  "sourceDateEpoch": 1798358511,
   "version": "16.2.0"
 }
