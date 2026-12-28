@@ -22,10 +22,10 @@ import {
 
 const scriptPath = fileURLToPath(import.meta.url);
 const repositoryRoot = path.resolve(path.dirname(scriptPath), "..");
-const revision = "12af082a5ce26a882b3370e16da8d2143e8a7f10";
-const tree = "665018d7cc47f3e1d5ab00045d5dc7656311ed7a";
+const revision = "13840e0118e8550888a8af3bf451b5a10d1c513b";
+const tree = "f8b9a41a203448c0b4fa5cb699cb7657d382d287";
 const version = "16.2.0";
-const packageRevision = "move.4";
+const packageRevision = "move.5";
 const probeRevision = "06105d7c2cc9fa78c6db10231ace8c6847cadb67";
 const probeTree = "bfe086d87ff2c5c84d4c899b497e7a704e7e85f1";
 const upstreamBaseRevision = "78d4ac73dd391005b895a6148cd9831e28e1208b";
@@ -33,9 +33,10 @@ const patchRevisions = [
     "ced2ae7f6670c0371e0464e5aaa888c44ebd012a",
     "8c599a8ea8795a9a777b583b520bc5b59249613b",
     "b0f78bdbd68d027425a72161c7f8e16bbf81b9a5",
+    "12af082a5ce26a882b3370e16da8d2143e8a7f10",
     revision,
 ];
-const sourceDateEpoch = 1798358511;
+const sourceDateEpoch = 1798443805;
 const configureArguments = Object.freeze([
     "--prefix=@install@",
     "--build=x86_64-pc-linux-gnu",
