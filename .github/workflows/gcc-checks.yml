@@ -1,7 +1,5 @@
 name: GCC recipe checks
 on:
-  push:
-    branches: ['packaging/gcc-*']
   pull_request:
     branches: ['packaging/gcc-*']
 
@@ -24,15 +22,6 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
-      - name: Check native Windows build capacity
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          Get-PSDrive -PSProvider FileSystem | Select-Object Name, Free, Used
-          Write-Host "Native AVX2: $([Runtime.Intrinsics.X86.Avx2]::IsSupported)"
-      - name: Check Linux build capacity
-        if: runner.os == 'Linux'
-        run: df -h "$RUNNER_TEMP" /var/lib/docker
       - run: npm run gcc -- plan --profile windows-x86_64-ucrt64
       - run: >-
           node --test test/gcc-recipe.test.mjs test/package-gcc-linux.test.mjs
