@@ -18,13 +18,14 @@ test("loads the exact Windows UCRT64 Move GCC recipe", async () => {
     const loaded = await loadGccRecipe(recipePath);
     assert.match(loaded.digest, /^[0-9a-f]{64}$/);
     assert.equal(loaded.recipe.source.revision,
-        "b0f78bdbd68d027425a72161c7f8e16bbf81b9a5");
+        "12af082a5ce26a882b3370e16da8d2143e8a7f10");
     assert.deepEqual(loaded.recipe.source.patchRevisions, [
         "ced2ae7f6670c0371e0464e5aaa888c44ebd012a",
         "8c599a8ea8795a9a777b583b520bc5b59249613b",
         "b0f78bdbd68d027425a72161c7f8e16bbf81b9a5",
+        "12af082a5ce26a882b3370e16da8d2143e8a7f10",
     ]);
-    assert.equal(loaded.recipe.packageRevision, "move.3");
+    assert.equal(loaded.recipe.packageRevision, "move.4");
     assert.equal(loaded.recipe.profile.runtime.family, "ucrt");
     assert.equal(loaded.recipe.profile.threadModel, "posix");
     assert.equal(loaded.recipe.profile.exceptionModel, "seh");
@@ -33,7 +34,6 @@ test("loads the exact Windows UCRT64 Move GCC recipe", async () => {
 
 test("keeps Move compiler patches separate from selected Windows host patches", async () => {
     const {recipe} = await loadGccRecipe(recipePath);
-    assert.equal(recipe.source.patchRevisions.length, 3);
     assert.equal(recipe.profile.patches.length, 9);
     assert.equal(recipe.profile.patches.filter((entry) =>
         entry.sourceDependency === "msys2-gcc-recipes" &&
@@ -45,7 +45,7 @@ test("keeps Move compiler patches separate from selected Windows host patches", 
         "patches/gcc/0003-windows-pr54412-overaligned-stack-slots-gcc-16.2.patch",
     ]);
     assert.equal(recipe.profile.phases[3].operations[0].expectedTree,
-        "44d9fce1df0b23b219c471c23a4aeb1dfe9e05f3");
+        "2a7e4662274498eec88d35701dd1701364fef6a0");
 });
 
 test("uses locked MSYS2 dependencies without shipping its bootstrap GCC", async () => {
@@ -87,7 +87,7 @@ test("produces a complete read-only normalized derivation plan", async () => {
     assert.equal(plan.roots.source, "@workspace@/source/gcc");
     assert.equal(plan.environmentPolicy.mode, "allowlist-plus-recipe");
     assert.ok(plan.phases[4].operations[0].arguments.includes(
-        "--with-pkgversion=Move GCC 16.2.0 move.3"));
+        "--with-pkgversion=Move GCC 16.2.0 move.4"));
 });
 
 test("rejects profile, dependency, patch, builder, and payload drift", async () => {

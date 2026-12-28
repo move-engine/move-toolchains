@@ -2,8 +2,9 @@
 
 set -Eeuo pipefail
 
-readonly expected_revision="b0f78bdbd68d027425a72161c7f8e16bbf81b9a5"
-readonly expected_tree="088f8b44d9b868b1dd360e8d1e7fb9efc0fa2291"
+readonly expected_revision="12af082a5ce26a882b3370e16da8d2143e8a7f10"
+readonly expected_tree="665018d7cc47f3e1d5ab00045d5dc7656311ed7a"
+export SOURCE_DATE_EPOCH=1798358511
 
 root=""
 jobs="20"
@@ -18,7 +19,7 @@ usage() {
     cat <<'EOF'
 Usage: build-gcc.sh --root PATH --expected-glibc VERSION [--jobs N]
 
-Build the exact Move GCC 16.2.0 move.3 source already cloned at ROOT/source.
+Build the exact Move GCC 16.2.0 move.4 source already cloned at ROOT/source.
 The source checkout must be clean at the pinned revision and tree. The script
 configures or incrementally reconfigures ROOT/build for the exact recipe, runs
 a release-checking profiled bootstrap, and installs the result without changing
@@ -125,7 +126,7 @@ configure_arguments=(
     "--disable-nls"
     "--disable-werror"
     "--with-system-zlib"
-    "--with-pkgversion=Move GCC 16.2.0 move.3"
+    "--with-pkgversion=Move GCC 16.2.0 move.4"
     "--with-bugurl=https://github.com/move-engine/gcc/issues"
     "--with-boot-ldflags=-static-libstdc++ -static-libgcc"
     "--with-stage1-ldflags=-static-libstdc++ -static-libgcc"

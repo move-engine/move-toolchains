@@ -22,19 +22,20 @@ import {
 
 const scriptPath = fileURLToPath(import.meta.url);
 const repositoryRoot = path.resolve(path.dirname(scriptPath), "..");
-const revision = "b0f78bdbd68d027425a72161c7f8e16bbf81b9a5";
-const tree = "088f8b44d9b868b1dd360e8d1e7fb9efc0fa2291";
+const revision = "12af082a5ce26a882b3370e16da8d2143e8a7f10";
+const tree = "665018d7cc47f3e1d5ab00045d5dc7656311ed7a";
 const version = "16.2.0";
-const packageRevision = "move.3";
+const packageRevision = "move.4";
 const probeRevision = "06105d7c2cc9fa78c6db10231ace8c6847cadb67";
 const probeTree = "bfe086d87ff2c5c84d4c899b497e7a704e7e85f1";
 const upstreamBaseRevision = "78d4ac73dd391005b895a6148cd9831e28e1208b";
 const patchRevisions = [
     "ced2ae7f6670c0371e0464e5aaa888c44ebd012a",
     "8c599a8ea8795a9a777b583b520bc5b59249613b",
-    "b0f78bdbd68d027425a72161c7f8e16bbf81b9a5"
+    "b0f78bdbd68d027425a72161c7f8e16bbf81b9a5",
+    revision,
 ];
-const sourceDateEpoch = 1796346689;
+const sourceDateEpoch = 1798358511;
 const configureArguments = Object.freeze([
     "--prefix=@install@",
     "--build=x86_64-pc-linux-gnu",
@@ -60,7 +61,7 @@ const configureArguments = Object.freeze([
     "--disable-nls",
     "--disable-werror",
     "--with-system-zlib",
-    "--with-pkgversion=Move GCC 16.2.0 move.3",
+    `--with-pkgversion=Move GCC ${version} ${packageRevision}`,
     "--with-bugurl=https://github.com/move-engine/gcc/issues",
     "--with-boot-ldflags=-static-libstdc++ -static-libgcc",
     "--with-stage1-ldflags=-static-libstdc++ -static-libgcc",

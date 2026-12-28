@@ -48,7 +48,11 @@ exists on trunk feature commit
 commit `ced2ae7f6670c0371e0464e5aaa888c44ebd012a` on
 `releases/move-gcc-16.2.0`, based directly on official release commit
 `78d4ac73dd391005b895a6148cd9831e28e1208b`. The move.3 archives for all three profiles additionally include the imported
-local-static fixes through `b0f78bdbd68d027425a72161c7f8e16bbf81b9a5`. Future updates merge a new
+local-static fixes through `b0f78bdbd68d027425a72161c7f8e16bbf81b9a5`.
+The move.4 recipe adds the [annotation and import diagnostic fixes](https://github.com/move-engine/gcc/pull/4)
+at `12af082a5ce26a882b3370e16da8d2143e8a7f10`. The candidate manifest pairs
+these three GCC archives with the same Clang tools as `toolchains-2026.12.04`.
+Future updates merge a new
 upstream trunk checkpoint into `move`, resolve each feature independently,
 and cut a new exact release line when packages are promoted. None of these
 operations changes mirrored `master`.
@@ -281,7 +285,9 @@ Every packaged GCC artifact must pass from a clean module cache:
 3. C++20 module and partition workflows independently of reflection;
 4. the exact Nez imported-namespace reflection fixture;
 5. member count, exact reflected type identity, and identifier assertions;
-6. bundled `reflect-4` and related `reflect-2`/`reflect-3` coverage;
+6. bundled `reflect-2` through `reflect-5` tests, including shared annotated
+   specializations, and `merge-bindings-1` to check that a real conflict
+   reports both declarations without a compiler crash;
 7. a maintained practical subset of GCC modules/reflection tests;
 8. relocation and a path containing spaces;
 9. absence of build-tree paths and undeclared host runtime dependencies; and
@@ -304,7 +310,11 @@ base and once against the corrected source. All three artifacts independently
 run the positive qualification because they share source but not host runtime
 or packaging behavior.
 
-For GCC 16.2.0 move.3 on Dax, set `MOVE_PR54412_SDE` to the full path
+Dax exposes AVX but not AVX2. The native move.4 alignment test stopped with
+`0xC000001D` (illegal instruction). The staged and extracted packages passed
+that test under emulation. This result does not establish native AVX2 support.
+
+For GCC 16.2.0 move.3 and move.4 on Dax, set `MOVE_PR54412_SDE` to the full path
 of Intel SDE 10.13.1's `sde.exe`. The Windows kit archive has SHA-256
 `74e626ede09b0baa5011fc9e51b58627ea92c3fc0bae5fd7db34b490f335f651`.
 The qualifier verifies the executable and runs the original AVX2 alignment

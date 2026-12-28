@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 
 import {spawnSync} from "node:child_process";
-import {cp, mkdir, mkdtemp, readFile, rm, writeFile} from "node:fs/promises";
+import {mkdir, mkdtemp, rm, writeFile} from "node:fs/promises";
 import {tmpdir} from "node:os";
 import {qualifyImportStd} from "./qualify-gcc-import-std.mjs";
+import {qualifyGccModules} from "./qualify-gcc-modules.mjs";
 import path from "node:path";
 import process from "node:process";
 import {fileURLToPath} from "node:url";
@@ -11,8 +12,8 @@ import {auditElfTree} from "./elf-compatibility.mjs";
 import {compareVersions, detectLinuxLibc} from "./host-compatibility.mjs";
 
 const scriptPath = fileURLToPath(import.meta.url);
-const expectedRevision = "b0f78bdbd68d027425a72161c7f8e16bbf81b9a5";
-const expectedTree = "088f8b44d9b868b1dd360e8d1e7fb9efc0fa2291";
+const expectedRevision = "12af082a5ce26a882b3370e16da8d2143e8a7f10";
+const expectedTree = "665018d7cc47f3e1d5ab00045d5dc7656311ed7a";
 const probeRevision = "06105d7c2cc9fa78c6db10231ace8c6847cadb67";
 
 function fail(message) {
@@ -28,7 +29,7 @@ Usage:
       [--scratch-root PATH] [--json]
 
 The staged installation is compiled and executed through ordinary C, C++26
-reflection, C++ modules, the focused GCC reflect-2/3/4 regressions, and the
+reflection, C++ modules, annotation merging, import conflict diagnostics, and the
 exact Nez imported-namespace probe. Every shipped ELF is also checked against
 the declared glibc floor and isolated runtime closure.`);
 }
@@ -89,7 +90,7 @@ async function compilerIdentity(install, environment) {
     const version = run(compiler, ["--version"], {env: environment});
     const fullVersion = run(compiler, ["-dumpfullversion"], {env: environment});
     const target = run(compiler, ["-dumpmachine"], {env: environment});
-    if (!version.includes("Move GCC 16.2.0 move.3") ||
+    if (!version.includes("Move GCC 16.2.0 move.4)") ||
         fullVersion !== "16.2.0" || target !== "x86_64-pc-linux-gnu") {
         fail(`unexpected Move GCC identity: ${version.split(/\r?\n/)[0]}, ${target}`);
     }
@@ -144,34 +145,6 @@ async function ordinaryCases(install, scratch, environment) {
         "move.smoke.cppm", "-o", "move.smoke.o"], {cwd: scratch, env: environment});
     compileAndRun(gxx, ["-std=c++26", "-fmodules", "module-smoke.cpp",
         "move.smoke.o"], path.join(scratch, "module-smoke"), environment, scratch);
-}
-
-async function focusedGccCases(install, source, scratch, environment) {
-    const sourceDirectory = path.join(source, "gcc", "testsuite", "g++.dg", "modules");
-    const compiler = path.join(install, "bin", "g++");
-    for (const group of ["reflect-2", "reflect-3", "reflect-4"]) {
-        const destination = path.join(scratch, group);
-        await mkdir(destination);
-        const names = group === "reflect-2"
-            ? ["reflect-2_a.H", "reflect-2_b.C", "reflect-2_c.C"]
-            : group === "reflect-3"
-                ? ["reflect-3_a.H", "reflect-3_b.C", "reflect-3_c.C"]
-                : ["reflect-4_a.C", "reflect-4_b.C"];
-        for (const name of names) {
-            await cp(path.join(sourceDirectory, name), path.join(destination, name));
-        }
-        if (group !== "reflect-4") {
-            run(compiler, ["-std=c++26", "-fmodules", "-freflection",
-                "-fmodule-header", "-x", "c++-header", names[0]],
-            {cwd: destination, env: environment});
-        }
-        const start = group === "reflect-4" ? 0 : 1;
-        for (const name of names.slice(start)) {
-            run(compiler, ["-std=c++26", "-fmodules", "-freflection",
-                "-Wno-global-module", "-c", name],
-            {cwd: destination, env: environment});
-        }
-    }
 }
 
 function exactProbe(probeRoot, xmake, install, scratch, environment) {
@@ -238,7 +211,7 @@ export async function qualifyLinuxGcc(options) {
         const identity = await compilerIdentity(install, environment);
         const linkageCases = await qualifyImportStd(install, source, scratch, environment);
         await ordinaryCases(install, scratch, environment);
-        await focusedGccCases(install, source, scratch, environment);
+        const moduleCases = await qualifyGccModules(install, source, scratch, environment);
         exactProbe(probeRoot, xmake, install, scratch, environment);
         const audit = await auditElfTree(install, options.minimumGlibc);
         return {
@@ -251,7 +224,7 @@ export async function qualifyLinuxGcc(options) {
                     ...linkageCases,
                     "c11-smoke", "cxx-smoke", "cxx26-reflection",
                     "cxx20-modules", "imported-namespace-reflection",
-                    "gcc-reflect-2", "gcc-reflect-3", "gcc-reflect-4",
+                    ...moduleCases,
                     "staged-prefix-independence", "runtime-closure",
                 ].map((id) => ({id, required: true, status: "passed"})),
             },
