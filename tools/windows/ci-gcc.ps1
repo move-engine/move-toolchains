@@ -34,8 +34,8 @@ if ($MeasureOnly) { return }
 if (!$avx2) { throw 'This runner cannot execute the native AVX2 alignment test.' }
 
 $root = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../..')).Path
-$node = (Get-Command -CommandType Application node.exe).Source
-$git = (Get-Command -CommandType Application git.exe).Source
+$node = (Get-Command node.exe).Source
+$git = (Get-Command git.exe).Source
 $nodeArguments = @($root, $WorkRoot, $git, $PSCmdlet.ParameterSetName)
 if (!$Baseline) {
     $inputPath = (Get-Item -LiteralPath $ArchivePath).FullName
@@ -59,7 +59,7 @@ assert.equal(process.arch, 'x64');
 const baseline = mode === 'Baseline';
 const revision = baseline ? 'move.4' : 'move.5';
 const sourceRevision = baseline ? '12af082a5ce26a882b3370e16da8d2143e8a7f10'
-    : '13840e0118e8550888a8af3bf451b5a10d1c513b';
+    : 'e1f26923d0e863f1973bb35d3f98054c44073f7d';
 const baselineRelease = '2bf5e3f898e29e3b907410e3797a812c8137c64a';
 const profile = 'windows-x86_64-ucrt64';
 const container = `gcc-16.2.0-${revision}`;

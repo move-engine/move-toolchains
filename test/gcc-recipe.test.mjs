@@ -18,13 +18,14 @@ test("loads the exact Windows UCRT64 Move GCC recipe", async () => {
     const loaded = await loadGccRecipe(recipePath);
     assert.match(loaded.digest, /^[0-9a-f]{64}$/);
     assert.equal(loaded.recipe.source.revision,
-        "13840e0118e8550888a8af3bf451b5a10d1c513b");
+        "e1f26923d0e863f1973bb35d3f98054c44073f7d");
     assert.deepEqual(loaded.recipe.source.patchRevisions, [
         "ced2ae7f6670c0371e0464e5aaa888c44ebd012a",
         "8c599a8ea8795a9a777b583b520bc5b59249613b",
         "b0f78bdbd68d027425a72161c7f8e16bbf81b9a5",
         "12af082a5ce26a882b3370e16da8d2143e8a7f10",
         "13840e0118e8550888a8af3bf451b5a10d1c513b",
+        "e1f26923d0e863f1973bb35d3f98054c44073f7d",
     ]);
     assert.equal(loaded.recipe.packageRevision, "move.5");
     assert.equal(loaded.recipe.profile.runtime.family, "ucrt");
@@ -46,7 +47,7 @@ test("keeps Move compiler patches separate from selected Windows host patches", 
         "patches/gcc/0003-windows-pr54412-overaligned-stack-slots-gcc-16.2.patch",
     ]);
     assert.equal(recipe.profile.phases[3].operations[0].expectedTree,
-        "85eed1ee096bb541856cea55792b87c91f912901");
+        "d7328d15dc4811d1055103007307aed4e3381dad");
 });
 
 test("uses locked MSYS2 dependencies without shipping its bootstrap GCC", async () => {

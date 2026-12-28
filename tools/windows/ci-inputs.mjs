@@ -27,7 +27,6 @@ await Promise.all(Array.from({length: 6}, async () => {
 
 // Authenticate the keyring upgrade with the base installer before using its keys.
 const keys = "usr/share/pacman/keyrings";
-run("7z", "x", cache(lock.base.file), `msys64/${keys}/*`);
 const home = path.resolve("gnupg");
 mkdirSync(home, {mode: 0o700});
 const ring = path.join(home, "msys2.gpg");
@@ -39,7 +38,7 @@ function loadKeys(directory) {
         revokedFingerprints: parseMsys2RevokedFingerprints(readFileSync(`${directory}/msys2-revoked`, "utf8")),
         verificationTime: Math.floor(Date.now() / 1000)};
 }
-let options = loadKeys(`msys64/${keys}`);
+let options = loadKeys("../base-keyring");
 const verified = [];
 for (const pkg of lockedSignatureOrder(lock)) {
     const status = run("gpgv", "--homedir", home, "--status-fd", "1", "--keyring", ring,

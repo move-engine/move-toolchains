@@ -11,8 +11,8 @@ import process from "node:process";
 import {fileURLToPath} from "node:url";
 
 const scriptPath = fileURLToPath(import.meta.url);
-const expectedRevision = "13840e0118e8550888a8af3bf451b5a10d1c513b";
-const expectedTree = "85eed1ee096bb541856cea55792b87c91f912901";
+const expectedRevision = "e1f26923d0e863f1973bb35d3f98054c44073f7d";
+const expectedTree = "d7328d15dc4811d1055103007307aed4e3381dad";
 const probeRevision = "06105d7c2cc9fa78c6db10231ace8c6847cadb67";
 const systemDlls = new Set([
     "advapi32.dll", "bcrypt.dll", "comdlg32.dll", "crypt32.dll",

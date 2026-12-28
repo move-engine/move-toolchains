@@ -12,8 +12,8 @@ import {auditElfTree} from "./elf-compatibility.mjs";
 import {compareVersions, detectLinuxLibc} from "./host-compatibility.mjs";
 
 const scriptPath = fileURLToPath(import.meta.url);
-const expectedRevision = "13840e0118e8550888a8af3bf451b5a10d1c513b";
-const expectedTree = "f8b9a41a203448c0b4fa5cb699cb7657d382d287";
+const expectedRevision = "e1f26923d0e863f1973bb35d3f98054c44073f7d";
+const expectedTree = "57881adbb0c2bdefc3a43be603faa34f653c34cb";
 const probeRevision = "06105d7c2cc9fa78c6db10231ace8c6847cadb67";
 
 function fail(message) {

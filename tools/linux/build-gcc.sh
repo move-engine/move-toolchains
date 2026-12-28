@@ -2,9 +2,9 @@
 
 set -Eeuo pipefail
 
-readonly expected_revision="13840e0118e8550888a8af3bf451b5a10d1c513b"
-readonly expected_tree="f8b9a41a203448c0b4fa5cb699cb7657d382d287"
-export SOURCE_DATE_EPOCH=1798443805
+readonly expected_revision="e1f26923d0e863f1973bb35d3f98054c44073f7d"
+readonly expected_tree="57881adbb0c2bdefc3a43be603faa34f653c34cb"
+export SOURCE_DATE_EPOCH=1798444726
 
 root=""
 jobs="20"
