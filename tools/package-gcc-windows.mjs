@@ -52,7 +52,7 @@ function usage() {
 
 Usage:
   npm run package:gcc:windows -- --install-root PATH --source-root PATH
-      --builder-root PATH --probe-root PATH --xmake PATH
+      --builder-root PATH --binutils-archive PATH --probe-root PATH --xmake PATH
       [--output-dir PATH] [--staging-root PATH] [--force]
 
 The source installation is preserved. A staged copy is stripped, given exact
@@ -72,7 +72,7 @@ export function parseArguments(argv) {
             continue;
         }
         if (![
-            "--install-root", "--source-root", "--builder-root", "--probe-root",
+            "--install-root", "--source-root", "--builder-root", "--binutils-archive", "--probe-root",
             "--xmake", "--output-dir", "--staging-root",
         ].includes(name)) {
             fail(`unknown argument: ${name}`);
@@ -84,6 +84,7 @@ export function parseArguments(argv) {
     }
     if (!values.has("--install-root")) fail("--install-root is required");
     if (!values.has("--source-root")) fail("--source-root is required");
+    if (!values.has("--binutils-archive")) fail("--binutils-archive is required");
     if (!values.has("--builder-root")) fail("--builder-root is required");
     if (!values.has("--probe-root")) fail("--probe-root is required");
     if (!values.has("--xmake")) fail("--xmake is required");
@@ -159,7 +160,7 @@ function validateCompiler(install) {
     const version = run(compiler, ["--version"], {env: environment});
     const target = run(compiler, ["-dumpmachine"], {env: environment});
     const fullVersion = run(compiler, ["-dumpfullversion"], {env: environment});
-    if (!version.includes("Move GCC 16.2.0 move.2") ||
+    if (!version.includes("Move GCC 16.2.0 move.3") ||
         target !== "x86_64-w64-mingw32" || fullVersion !== "16.2.0") {
         fail(`unexpected compiler identity: ${version.split(/\r?\n/)[0]}, ${target}`);
     }
@@ -296,7 +297,7 @@ function buildReceiptInput(loaded, builderRoot, qualification, preparedTree) {
             {
                 id: "nez-imported-namespace-probe",
                 kind: "git",
-                source: "https://github.com/move-engine/nez.git",
+                source: "https://github.com/shadowndacorner/nez.git",
                 version: probeRevision.slice(0, 8),
                 revision: probeRevision,
                 tree: probeTree,
@@ -366,6 +367,27 @@ async function main() {
             recursive: true,
             preserveTimestamps: true,
             verbatimSymlinks: true,
+        });
+        const binutils = loaded.recipe.dependencies.find(({id}) => id === "binutils");
+        const archivePath = path.resolve(parsed.values.get("--binutils-archive"));
+        const patch = loaded.recipe.profile.linkerPatch;
+        const patchPath = path.join(repositoryRoot, patch.file);
+        if (await sha256(archivePath) !== binutils.checksum.digest ||
+            await sha256(patchPath) !== patch.sha256) {
+            fail("Windows linker source or patch checksum mismatch");
+        }
+        const bash = path.join(builderRoot, "usr", "bin", "bash.exe");
+        run(bash, [path.join(repositoryRoot, "tools/windows/build-tls-linker.sh").replaceAll("\\", "/"),
+            archivePath, patchPath, path.join(temporary, "binutils-build"), stage], {
+            inherit: true,
+            env: {
+                SystemRoot: process.env.SystemRoot, TMP: process.env.TMP, TEMP: process.env.TEMP,
+                PATH: [path.join(builderRoot, "ucrt64/bin"), path.join(builderRoot, "usr/bin"),
+                    path.join(process.env.SystemRoot, "System32")].join(";"),
+                MSYSTEM: "UCRT64", LANG: "C", LC_ALL: "C",
+                SOURCE_DATE_EPOCH: String(loaded.recipe.sourceDateEpoch),
+                CC: "gcc", CXX: "g++",
+            },
         });
         const strippedFiles = await stripBinaries(
             stage, path.join(install, "bin", "strip.exe"));

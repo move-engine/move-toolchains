@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import {mkdir, mkdtemp, rm, writeFile} from "node:fs/promises";
+import {chmod, mkdir, mkdtemp, rm, writeFile} from "node:fs/promises";
 import {tmpdir} from "node:os";
 import path from "node:path";
 import test from "node:test";
@@ -114,6 +114,21 @@ test("writes and verifies a receipt bound to the installed tree", async (context
     const verified = await verifyBuildReceipt(root);
     assert.equal(verified.sha256, written.sha256);
 });
+
+test("uses target permissions for a Windows ZIP helper extracted on Linux",
+    {skip: process.platform !== "linux"}, async (context) => {
+        const root = await fixture(context);
+        const helper = path.join(root, "fixinc.sh");
+        await writeFile(helper, "#!/bin/sh\n");
+        await chmod(helper, 0o755);
+        for (const [profile, mode] of [
+            ["windows-x86_64-ucrt64", 0o644],
+            ["linux-x86_64-glibc2.35", 0o755],
+        ]) {
+            const tree = await installedTreeManifest(root, {profile});
+            assert.equal(tree.entries.find(entry => entry.path === "fixinc.sh").mode, mode);
+        }
+    });
 
 test("detects installed-file mutation after receipt generation", async (context) => {
     const root = await fixture(context);

@@ -22,14 +22,19 @@ import {
 
 const scriptPath = fileURLToPath(import.meta.url);
 const repositoryRoot = path.resolve(path.dirname(scriptPath), "..");
-const revision = "ced2ae7f6670c0371e0464e5aaa888c44ebd012a";
-const tree = "57f5cc6c172e3e3e08a66c4f1efcf032c84c0b65";
+const revision = "b0f78bdbd68d027425a72161c7f8e16bbf81b9a5";
+const tree = "088f8b44d9b868b1dd360e8d1e7fb9efc0fa2291";
 const version = "16.2.0";
-const packageRevision = "move.2";
+const packageRevision = "move.3";
 const probeRevision = "06105d7c2cc9fa78c6db10231ace8c6847cadb67";
 const probeTree = "bfe086d87ff2c5c84d4c899b497e7a704e7e85f1";
 const upstreamBaseRevision = "78d4ac73dd391005b895a6148cd9831e28e1208b";
-const sourceDateEpoch = 1787208838;
+const patchRevisions = [
+    "ced2ae7f6670c0371e0464e5aaa888c44ebd012a",
+    "8c599a8ea8795a9a777b583b520bc5b59249613b",
+    "b0f78bdbd68d027425a72161c7f8e16bbf81b9a5"
+];
+const sourceDateEpoch = 1796346689;
 const configureArguments = Object.freeze([
     "--prefix=@install@",
     "--build=x86_64-pc-linux-gnu",
@@ -55,7 +60,7 @@ const configureArguments = Object.freeze([
     "--disable-nls",
     "--disable-werror",
     "--with-system-zlib",
-    "--with-pkgversion=Move GCC 16.2.0 move.2",
+    "--with-pkgversion=Move GCC 16.2.0 move.3",
     "--with-bugurl=https://github.com/move-engine/gcc/issues",
     "--with-boot-ldflags=-static-libstdc++ -static-libgcc",
     "--with-stage1-ldflags=-static-libstdc++ -static-libgcc",
@@ -152,7 +157,7 @@ async function buildReceiptInput(options) {
     const installCommands = [["make", "-C", "@build@", "install"]];
     const derivation = {
         profile,
-        source: {revision, tree, upstreamBaseRevision, patchRevisions: [revision]},
+        source: {revision, tree, upstreamBaseRevision, patchRevisions},
         sourceDateEpoch,
         buildImage: options.buildImage,
         builderPackagesSha256,
@@ -173,7 +178,7 @@ async function buildReceiptInput(options) {
             revision,
             tree,
             upstreamBaseRevision,
-            patchRevisions: [revision],
+            patchRevisions,
         },
         sourceDateEpoch,
         schemas: {manifest: 2, qualification: 1, package: 1},
@@ -206,7 +211,7 @@ async function buildReceiptInput(options) {
         dependencies: [{
             id: "nez-imported-namespace-probe",
             kind: "git",
-            source: "https://github.com/move-engine/nez.git",
+            source: "https://github.com/shadowndacorner/nez.git",
             version: probeRevision.slice(0, 8),
             revision: probeRevision,
             tree: probeTree,

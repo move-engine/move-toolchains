@@ -8,9 +8,20 @@
       "source": "https://github.com/msys2/MINGW-packages.git",
       "tree": "219371b490c4cc0fb3ad8e556f83af8a3131f186",
       "version": "gcc-16.2.0-3"
+    },
+    {
+      "checksum": {
+        "algorithm": "sha256",
+        "digest": "154ab23b60070e8f27013c22977f1129425d67d1e8acd6e13010e617811e4cff"
+      },
+      "file": "binutils-2.47.tar.xz",
+      "id": "binutils",
+      "kind": "archive",
+      "source": "https://ftp.gnu.org/gnu/binutils/binutils-2.47.tar.xz",
+      "version": "2.47"
     }
   ],
-  "packageRevision": "move.2",
+  "packageRevision": "move.3",
   "profile": {
     "builder": {
       "bootstrapRuntimePackages": [
@@ -73,6 +84,10 @@
     },
     "exceptionModel": "seh",
     "id": "windows-x86_64-ucrt64",
+    "linkerPatch": {
+      "file": "patches/binutils/0001-pe-recognize-gcc-tls-comdat-key.patch",
+      "sha256": "5f4b2e9908bdc047d7141f504a5ce8f7d1404d8f75b85fa992d93b7e7878bec4"
+    },
     "patches": [
       {
         "applyRoot": "@source@",
@@ -237,7 +252,7 @@
         "id": "prepare-gcc",
         "operations": [
           {
-            "expectedTree": "72b9079edba262c4555fd5eb514d7726c3d15500",
+            "expectedTree": "44d9fce1df0b23b219c471c23a4aeb1dfe9e05f3",
             "id": "prepare-gcc.apply-exact-patch-set",
             "kind": "apply-exact-patch-set",
             "mode": "git-apply-three-way-index",
@@ -302,7 +317,7 @@
               "--with-mpfr=@install@",
               "--with-mpc=@install@",
               "--with-isl=@install@",
-              "--with-pkgversion=Move GCC 16.2.0 move.2",
+              "--with-pkgversion=Move GCC 16.2.0 move.3",
               "--with-bugurl=https://github.com/move-engine/gcc/issues",
               "--with-gnu-as",
               "--with-gnu-ld",
@@ -397,13 +412,15 @@
   "schemaVersion": 1,
   "source": {
     "patchRevisions": [
-      "ced2ae7f6670c0371e0464e5aaa888c44ebd012a"
+      "ced2ae7f6670c0371e0464e5aaa888c44ebd012a",
+      "8c599a8ea8795a9a777b583b520bc5b59249613b",
+      "b0f78bdbd68d027425a72161c7f8e16bbf81b9a5"
     ],
     "repository": "https://github.com/move-engine/gcc.git",
-    "revision": "ced2ae7f6670c0371e0464e5aaa888c44ebd012a",
-    "tree": "57f5cc6c172e3e3e08a66c4f1efcf032c84c0b65",
+    "revision": "b0f78bdbd68d027425a72161c7f8e16bbf81b9a5",
+    "tree": "088f8b44d9b868b1dd360e8d1e7fb9efc0fa2291",
     "upstreamBaseRevision": "78d4ac73dd391005b895a6148cd9831e28e1208b"
   },
-  "sourceDateEpoch": 1787208838,
+  "sourceDateEpoch": 1796346689,
   "version": "16.2.0"
 }

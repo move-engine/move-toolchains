@@ -47,11 +47,22 @@ exists on trunk feature commit
 `move` commit `f6dab223ec6724569a214a0f3c5d8f9c391bfbdf`. Its GCC 16.2 backport is
 commit `ced2ae7f6670c0371e0464e5aaa888c44ebd012a` on
 `releases/move-gcc-16.2.0`, based directly on official release commit
-`78d4ac73dd391005b895a6148cd9831e28e1208b`. All three GCC 16.2 profile
-artifacts must pin that one backport commit. Future updates merge a new
+`78d4ac73dd391005b895a6148cd9831e28e1208b`. The move.3 archives for all three profiles additionally include the imported
+local-static fixes through `b0f78bdbd68d027425a72161c7f8e16bbf81b9a5`. Future updates merge a new
 upstream trunk checkpoint into `move`, resolve each feature independently,
 and cut a new exact release line when packages are promoted. None of these
 operations changes mirrored `master`.
+
+## Windows GCC bootstrap
+
+From the object directory, invoke the prepared GCC configure script by its
+relative path. In the planned workspace layout, the command starts with
+`../../source/gcc/configure` from `build/gcc`. Pass the Windows recipe's
+configure arguments. GCC uses the source path in generated input files.
+The native `gengtype.exe` reads these files directly, so an MSYS drive
+prefix such as `/d/` in `gcc/gtyp-input.list` causes stage 1 to fail even
+when the named header exists. Relative paths work in both MSYS and native
+Windows file I/O.
 
 ## Manifest layers
 
@@ -292,6 +303,15 @@ The minimized case is demonstrated once against the exact unpatched upstream
 base and once against the corrected source. All three artifacts independently
 run the positive qualification because they share source but not host runtime
 or packaging behavior.
+
+For GCC 16.2.0 move.3 on Dax, set `MOVE_PR54412_SDE` to the full path
+of Intel SDE 10.13.1's `sde.exe`. The Windows kit archive has SHA-256
+`74e626ede09b0baa5011fc9e51b58627ea92c3fc0bae5fd7db34b490f335f651`.
+The qualifier verifies the executable and runs the original AVX2 alignment
+test with `sde.exe -hsw -- pr54412-overaligned-byref.exe`. The receipt
+and extracted archive evidence record the emulated invocation. All other
+checks run directly on Windows. With the variable unset, the same AVX2
+test runs directly on the host. [Owner decision for move.3](https://github.com/move-engine/move-toolchains/pull/4#issuecomment-7420012086)
 
 ## Clang tools normalization
 

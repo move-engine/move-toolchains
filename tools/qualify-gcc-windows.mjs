@@ -1,15 +1,17 @@
 #!/usr/bin/env node
 
+import {createHash} from "node:crypto";
 import {spawnSync} from "node:child_process";
 import {cp, mkdir, mkdtemp, readFile, readdir, rm, writeFile} from "node:fs/promises";
 import {tmpdir} from "node:os";
+import {qualifyImportStd} from "./qualify-gcc-import-std.mjs";
 import path from "node:path";
 import process from "node:process";
 import {fileURLToPath} from "node:url";
 
 const scriptPath = fileURLToPath(import.meta.url);
-const expectedRevision = "ced2ae7f6670c0371e0464e5aaa888c44ebd012a";
-const expectedTree = "72b9079edba262c4555fd5eb514d7726c3d15500";
+const expectedRevision = "b0f78bdbd68d027425a72161c7f8e16bbf81b9a5";
+const expectedTree = "44d9fce1df0b23b219c471c23a4aeb1dfe9e05f3";
 const probeRevision = "06105d7c2cc9fa78c6db10231ace8c6847cadb67";
 const systemDlls = new Set([
     "advapi32.dll", "bcrypt.dll", "comdlg32.dll", "crypt32.dll",
@@ -128,7 +130,7 @@ async function compilerIdentity(install, environment) {
     const version = run(compiler, ["--version"], {env: environment});
     const fullVersion = run(compiler, ["-dumpfullversion"], {env: environment});
     const target = run(compiler, ["-dumpmachine"], {env: environment});
-    if (!version.includes("Move GCC 16.2.0 move.2") ||
+    if (!version.includes("Move GCC 16.2.0 move.3") ||
         fullVersion !== "16.2.0" || target !== "x86_64-w64-mingw32") {
         fail(`unexpected Move GCC identity: ${version.split(/\r?\n/)[0]}, ${target}`);
     }
@@ -251,9 +253,23 @@ async function win64AlignmentCases(install, source, scratch, environment) {
             fail(`${name} contains the unsafe PR54412 aligned-store sequence`);
         }
     }
-    compileAndRun(compiler, ["-O2", "-mavx2", "-std=gnu++17",
-        "-fno-omit-frame-pointer", path.join(tests, "pr54412-overaligned-byref.C")],
-    path.join(scratch, "pr54412-overaligned-byref.exe"), environment, scratch);
+    const executable = "pr54412-overaligned-byref.exe";
+    run(compiler, ["-O2", "-mavx2", "-std=gnu++17", "-fno-omit-frame-pointer",
+        path.join(tests, "pr54412-overaligned-byref.C"), "-o", executable],
+    {cwd: scratch, env: environment});
+    const emulator = process.env.MOVE_PR54412_SDE;
+    if (!emulator) {
+        run(path.join(scratch, executable), [], {cwd: scratch, env: environment});
+        return {mode: "native", invocation: [executable]};
+    }
+    const sha256 = createHash("sha256").update(await readFile(emulator)).digest("hex");
+    if (sha256 !== "59bededb5c0a0fa73cd94f36f8382efa9b69b78ecb43df9ce151d030d5b420c0") {
+        fail("Unexpected Intel SDE executable for the PR54412 release qualification");
+    }
+    const args = ["-hsw", "--", executable];
+    run(emulator, args, {cwd: scratch, env: environment});
+    return {mode: "emulated", tool: "Intel SDE 10.13.1", sha256,
+        invocation: ["sde.exe", ...args]};
 }
 
 export async function qualifyWindowsGcc(options) {
@@ -280,17 +296,20 @@ export async function qualifyWindowsGcc(options) {
     };
     try {
         const identity = await compilerIdentity(install, environment);
+        const linkageCases = await qualifyImportStd(install, source, scratch, environment);
         await ordinaryCases(install, scratch, environment);
         await focusedGccCases(install, source, scratch, environment);
         exactProbe(probeRoot, xmake, install, scratch, environment);
-        await win64AlignmentCases(install, source, scratch, environment);
+        const alignmentExecution = await win64AlignmentCases(install, source, scratch, environment);
         const peImports = await auditWindowsPeTree(install, environment);
         return {
             identity,
             peImports,
             qualification: {
                 schemaVersion: 1,
+                pr54412Execution: alignmentExecution,
                 cases: [
+                    ...linkageCases,
                     "c11-smoke", "cxx-smoke", "cxx26-reflection",
                     "cxx20-modules", "imported-namespace-reflection",
                     "gcc-reflect-2", "gcc-reflect-3", "gcc-reflect-4",

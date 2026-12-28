@@ -275,7 +275,7 @@ export function resolveReleaseTag(configuration, requestedTag = null) {
 }
 
 export function windowsPathForWsl(candidate) {
-    return path.resolve(candidate).replaceAll("\\", "/");
+    return path.win32.resolve(candidate).replaceAll("\\", "/");
 }
 
 async function verify(configuration, values) {
