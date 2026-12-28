@@ -1,0 +1,30 @@
+name: GCC recipe checks
+on:
+  pull_request:
+    branches: ['packaging/gcc-*']
+
+permissions:
+  contents: read
+
+jobs:
+  recipe:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm run gcc -- plan --profile windows-x86_64-ucrt64
+      - run: >-
+          node --test test/gcc-recipe.test.mjs test/package-gcc-linux.test.mjs
+          test/package-gcc-windows.test.mjs test/qualify-gcc-linux.test.mjs
+          test/qualify-gcc-windows.test.mjs test/build-receipt.test.mjs
+          test/toolchain-set.test.mjs test/release.test.mjs

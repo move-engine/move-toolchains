@@ -1,0 +1,36 @@
+name: GCC Linux bootstrap
+on:
+  push:
+    branches: ['packaging/gcc-*']
+
+permissions:
+  contents: read
+
+jobs:
+  bootstrap:
+    if: contains(github.event.head_commit.message, '[build-gcc-linux]')
+    strategy:
+      fail-fast: false
+      matrix:
+        glibc: ['2.35', '2.38']
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Build GCC and run the public module regressions
+        run: bash tools/linux/ci-gcc.sh '${{ matrix.glibc }}' --accept-cost
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: unqualified-gcc-glibc${{ matrix.glibc }}
+          path: ${{ runner.temp }}/artifacts/
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: logs-gcc-glibc${{ matrix.glibc }}
+          path: ${{ runner.temp }}/gcc-*.log
+          retention-days: 7

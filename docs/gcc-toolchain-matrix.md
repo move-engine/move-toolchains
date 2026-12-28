@@ -50,8 +50,10 @@ commit `ced2ae7f6670c0371e0464e5aaa888c44ebd012a` on
 `78d4ac73dd391005b895a6148cd9831e28e1208b`. The move.3 archives for all three profiles additionally include the imported
 local-static fixes through `b0f78bdbd68d027425a72161c7f8e16bbf81b9a5`.
 The move.4 recipe adds the [annotation and import diagnostic fixes](https://github.com/move-engine/gcc/pull/4)
-at `12af082a5ce26a882b3370e16da8d2143e8a7f10`. The candidate manifest pairs
-these three GCC archives with the same Clang tools as `toolchains-2026.12.04`.
+at `12af082a5ce26a882b3370e16da8d2143e8a7f10`.
+The move.5 recipe adds the [class definition fix](https://github.com/move-engine/gcc/pull/9)
+at `e1f26923d0e863f1973bb35d3f98054c44073f7d`. The manifest pairs all three
+GCC archives with the same Clang tools as `toolchains-2026.12.27`.
 Future updates merge a new
 upstream trunk checkpoint into `move`, resolve each feature independently,
 and cut a new exact release line when packages are promoted. None of these
@@ -288,7 +290,8 @@ Every packaged GCC artifact must pass from a clean module cache:
 6. bundled `reflect-2` through `reflect-5` tests, including shared annotated
    specializations, and `merge-bindings-1` to check that a real conflict
    reports both declarations without a compiler crash;
-7. a maintained practical subset of GCC modules/reflection tests;
+7. `pr125302` in both import orders and `pr125302_part` across partitions
+   to test member lookup when one import declares a class and another defines it;
 8. relocation and a path containing spaces;
 9. absence of build-tree paths and undeclared host runtime dependencies; and
 10. clean qualification on the profile's declared runtime floor.
@@ -314,7 +317,7 @@ Dax exposes AVX but not AVX2. The native move.4 alignment test stopped with
 `0xC000001D` (illegal instruction). The staged and extracted packages passed
 that test under emulation. This result does not establish native AVX2 support.
 
-For GCC 16.2.0 move.3 and move.4 on Dax, set `MOVE_PR54412_SDE` to the full path
+For GCC 16.2.0 move.3 through move.5 on Dax, set `MOVE_PR54412_SDE` to the full path
 of Intel SDE 10.13.1's `sde.exe`. The Windows kit archive has SHA-256
 `74e626ede09b0baa5011fc9e51b58627ea92c3fc0bae5fd7db34b490f335f651`.
 The qualifier verifies the executable and runs the original AVX2 alignment
@@ -322,6 +325,10 @@ test with `sde.exe -hsw -- pr54412-overaligned-byref.exe`. The receipt
 and extracted archive evidence record the emulated invocation. All other
 checks run directly on Windows. With the variable unset, the same AVX2
 test runs directly on the host. [Owner decision for move.3](https://github.com/move-engine/move-toolchains/pull/4#issuecomment-7420012086)
+
+For move.5, GitHub Actions must also run the alignment test on Windows with
+native AVX2 before publication. The job checks the SHA-256 digest of the
+draft ZIP against `toolchains.json` before it extracts the compiler.
 
 ## Clang tools normalization
 

@@ -1,0 +1,108 @@
+name: GCC Windows bootstrap
+on:
+  push:
+    branches: ['packaging/gcc-*']
+
+permissions:
+  contents: read
+
+jobs:
+  keyring:
+    if: contains(github.event.head_commit.message, '[build-gcc-windows]')
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Extract the pinned base keyring with the native MSYS2 installer
+        run: |
+          $base = (Get-Content recipes/builders/msys2-ucrt64-20260820.json -Raw | ConvertFrom-Json).base
+          $file = Join-Path $env:RUNNER_TEMP $base.file
+          Invoke-WebRequest -Uri $base.url -OutFile $file
+          if ((Get-Item $file).Length -ne $base.bytes -or (Get-FileHash $file).Hash -ne $base.sha256) {
+            throw 'MSYS2 base installer identity mismatch'
+          }
+          & $file -y "-o$env:RUNNER_TEMP/base"
+          if ($LASTEXITCODE) { throw 'MSYS2 extraction failed' }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: base-keyring
+          path: ${{ runner.temp }}/base/msys64/usr/share/pacman/keyrings/msys2*
+          if-no-files-found: error
+          retention-days: 1
+
+  inputs:
+    needs: keyring
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
+        with:
+          name: base-keyring
+          path: ${{ runner.temp }}/base-keyring
+      - run: node tools/windows/ci-inputs.mjs --accept-cost "$RUNNER_TEMP/inputs"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: windows-inputs
+          path: ${{ runner.temp }}/inputs/windows-inputs.tar
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+
+  baseline:
+    if: contains(github.event.head_commit.message, '[build-gcc-windows]')
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Check the prior published archive with native AVX2
+        run: ./tools/windows/ci-gcc.ps1 -Baseline
+
+  bootstrap:
+    needs: inputs
+    runs-on: windows-2025
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: ./tools/windows/ci-gcc.ps1 -MeasureOnly
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
+        with:
+          name: windows-inputs
+          path: ${{ runner.temp }}
+      - name: Build the native Windows compiler and run public module tests
+        run: |
+          ./tools/windows/ci-bootstrap.ps1 -Approval '--accept-cost' -InputTar "$env:RUNNER_TEMP/windows-inputs.tar"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: unqualified-gcc-windows
+          path: D:/move5/*-unqualified.tar.gz*
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: logs-gcc-windows
+          path: D:/move5/build.log
+          retention-days: 7

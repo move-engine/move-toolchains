@@ -1,0 +1,103 @@
+name: GCC release candidate
+on:
+  push:
+    branches: ['qualification/gcc-*']
+
+permissions:
+  contents: read
+
+jobs:
+  assets:
+    # GitHub only lists drafts for callers with push access.
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Download the exact draft for this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag=$(jq -er '.release.tag' toolchains.json)
+          mkdir "$RUNNER_TEMP/assets"
+          cd "$RUNNER_TEMP/assets"
+          gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" | jq -e --arg tag "$tag" --arg sha "$GITHUB_SHA" '
+            [.[] | select(.tag_name==$tag and .target_commitish==$sha and .draft)] |
+            if length==1 then .[0] else error("missing or ambiguous release draft") end |
+            {tag_name, target_commitish, assets: [.assets[] | {id,name,state,digest,browser_download_url}]}' > draft.json
+          jq -er '.assets[] | select(.state=="uploaded") | [.id,.name,.digest] | @tsv' draft.json > ../assets.tsv
+          test "$(wc -l < ../assets.tsv)" -eq 20
+          while IFS=$'\t' read -r id name digest; do
+            [[ $id =~ ^[0-9]+$ && $name =~ ^[a-zA-Z0-9][a-zA-Z0-9._-]+$ && $digest =~ ^sha256:[0-9a-f]{64}$ ]]
+            gh api -H 'Accept: application/octet-stream' "repos/$GITHUB_REPOSITORY/releases/assets/$id" > "$name"
+            printf '%s  %s\n' "${digest#sha256:}" "$name" | sha256sum -c -
+          done < ../assets.tsv
+      - name: Rebuild the manifest from all six verified archives
+        run: |
+          node tools/release.mjs verify --artifact-dir "$RUNNER_TEMP/assets" --output-dir "$RUNNER_TEMP/verified"
+          for file in release-manifest.json release-manifest.json.sha256; do
+            cmp "$RUNNER_TEMP/verified/$file" "$RUNNER_TEMP/assets/$file"
+          done
+          cat "$RUNNER_TEMP/verified/release-manifest.json.sha256"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: candidate-assets
+          path: ${{ runner.temp }}/assets/
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+  install:
+    needs: assets
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            distro: '2204'
+            profile: linux-x86_64-glibc2.35
+          - os: ubuntu-24.04
+            distro: '2310'
+            profile: linux-x86_64-glibc2.38
+          - os: windows-2025
+            profile: windows-x86_64-ucrt64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    env:
+      QUAL_PROFILE: ${{ matrix.profile }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
+        with:
+          name: candidate-assets
+          path: ${{ runner.temp }}/assets
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Install and reuse the pair on the exact glibc floor
+        if: runner.os == 'Linux'
+        run: |
+          docker build -t candidate - < tools/linux/Dockerfile.gcc-ubuntu${{ matrix.distro }}
+          docker run --rm --network none --user "$(id -u):$(id -g)" -e HOME=/tmp -e QUAL_ASSETS=/assets -e QUAL_PROFILE \
+            -v "$RUNNER_TEMP/assets:/assets:ro" -v "$PWD:/recipe" -v "$(command -v node):/usr/local/bin/node:ro" \
+            -w /recipe candidate node tools/ci-install-candidate.mjs
+      - name: Verify the exact ZIP and run the native AVX2 test
+        if: runner.os == 'Windows'
+        run: |
+          $gcc = (Get-Content toolchains.json -Raw | ConvertFrom-Json).artifacts | Where-Object { $_.profile -eq $env:QUAL_PROFILE -and $_.component -eq 'gcc' }
+          ./tools/windows/ci-gcc.ps1 -ArchivePath (Join-Path "$env:RUNNER_TEMP/assets" $gcc.file) -Sha256 $gcc.sha256
+      - name: Install and reuse the Windows pair
+        if: runner.os == 'Windows'
+        env:
+          QUAL_ASSETS: ${{ runner.temp }}/assets
+        run: node tools/ci-install-candidate.mjs
