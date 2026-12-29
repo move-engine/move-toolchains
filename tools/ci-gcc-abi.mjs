@@ -11,7 +11,7 @@ import {qualifyImportStd} from "./qualify-gcc-import-std.mjs";
 const windows = process.platform === "win32";
 const exe = windows ? ".exe" : "";
 const version = "16.2.0";
-const revision = "move.5+abi-empty-test";
+const revision = windows ? "move.5+abi-empty-test" : "move.5+vla-test";
 
 // read_config sets overrun after issuing the version error. A later generic
 // error is harmless, but a decoder failure alone must never count as a pass.
@@ -38,10 +38,15 @@ async function prepare(root, profile) {
     const tar = windows ? path.join(process.env.SystemRoot, "System32", "tar.exe") : "tar";
     for (const file of [published.file, archive]) execFileSync(tar, ["-xf", file], {cwd: root});
     const source = JSON.parse(readFileSync(path.join(root, "source.json"), "utf8"));
-    const recipe = JSON.parse(readFileSync(new URL("../recipes/gcc/windows-x86_64-ucrt64.json", import.meta.url)));
-    assert.equal(source.sourceRevision, recipe.source.revision);
-    assert.equal(source.sourceTree, recipe.source.tree);
-    if (windows) assert.equal(source.preparedTree, recipe.profile.phases[3].operations[0].expectedTree);
+    if (windows) {
+        const recipe = JSON.parse(readFileSync(new URL("../recipes/gcc/windows-x86_64-ucrt64.json", import.meta.url)));
+        assert.equal(source.sourceRevision, recipe.source.revision);
+        assert.equal(source.sourceTree, recipe.source.tree);
+        assert.equal(source.preparedTree, recipe.profile.phases[3].operations[0].expectedTree);
+    } else {
+        assert.equal(source.sourceRevision, "10eee91284f670408543ad94d024c6435b4675be");
+        assert.equal(source.sourceTree, "89e074c603d37fd2c679f0fe88e763982e32dc06");
+    }
     console.log(`${archive}: ${sha256}; baseline ${published.file}: ${published.sha256}`);
     writeFileSync(path.join(root, "inputs.json"), JSON.stringify({profile, archive, sha256, ...source,
         baseline: published.archiveRoot, baselineSha256: published.sha256}));
@@ -65,12 +70,12 @@ function compiler(install, stream) {
     return {install, stream, env, run};
 }
 
-function checkPair(root, std, group, producer, other, candidate) {
-    // One directory per producer: both readers must see exactly the same CMI.
-    const cwd = path.join(root, `${group}-${std}-${producer.stream}`);
+function checkPair(root, std, group, producer, other, candidate, optimization = "-O0") {
+    // One directory per producer and optimization: both readers must see exactly the same CMI.
+    const cwd = path.join(root, `${group}-${std}-${producer.stream}${optimization}`);
     mkdirSync(cwd);
     const input = part => path.join(root, "gcc/testsuite/g++.dg/modules", `${group}_${part}.C`);
-    const flags = [`-std=${std}`, "-fmodules", "-O0", "-c", "-fdiagnostics-color=never"];
+    const flags = [`-std=${std}`, "-fmodules", optimization, "-c", "-fdiagnostics-color=never"];
     producer.run(cwd, [...flags, input("a"), "-o", "producer.o"]);
     assert.ok(readdirSync(path.join(cwd, "gcm.cache")).some(name => name.endsWith(".gcm")));
     const dump = group === "abi-empty-2" && std === "c++26";
@@ -86,7 +91,7 @@ function checkPair(root, std, group, producer, other, candidate) {
         const app = path.join(cwd, "test" + exe);
         producer.run(cwd, ["producer.o", "control.o", "-o", app]);
         producer.run(cwd, [], {program: app});
-        console.log(`PASS ${std} ${group} compile, link and run`);
+        console.log(`PASS ${std} ${group} ${optimization} compile, link and run`);
     }
     if (group !== "abi-empty-1") return;
     const mixed = other.run(cwd, [...args, "-o", "mixed.o"], {expectSuccess: false});
@@ -113,7 +118,16 @@ async function qualify(root, profile) {
             checkPair(root, std, group, candidate, baseline, candidate);
         }
     }
-    const checks = await qualifyImportStd(candidate.install, root, root, candidate.env);
+    const checks = [];
+    if (!windows) {
+        for (const [group, std] of [["vla-1", "c++20"], ["vla-1", "c++26"], ["vla-2", "c++26"]]) {
+            for (const optimization of ["-O0", "-O2"]) {
+                checkPair(root, std, group, candidate, baseline, candidate, optimization);
+                checks.push(`${group}-${std}${optimization}`);
+            }
+        }
+    }
+    checks.push(...await qualifyImportStd(candidate.install, root, root, candidate.env));
     const format = path.join(root, "module linkage", "format" + exe);
     let runtime;
     if (windows) {

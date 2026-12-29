@@ -30,7 +30,7 @@ work=$(mktemp -d "$RUNNER_TEMP/gcc-glibc${floor}.XXXXXX")
 readonly jobs=4
 kit="/opt/move-toolchains/gcc-16.2.0-move.5-glibc${floor}"
 output="$RUNNER_TEMP/artifacts"
-archive="gcc-16.2.0-move.5+abi-empty-test-linux-x86_64-glibc${floor}-unqualified.tar.gz"
+archive="gcc-16.2.0-move.5+vla-test-linux-x86_64-glibc${floor}-unqualified.tar.gz"
 mkdir -p "$output" "$work/home"
 [[ ! -e "$output/$archive" && ! -e "$output/$archive.sha256" ]] || fail 'handoff archive already exists'
 
@@ -166,6 +166,7 @@ fi
     tar --sort=name --numeric-owner --owner=0 --group=0 -czf "$archive" \
         install build.log builder-packages.txt builder-image.txt source.json \
         -C source "$modules"/abi-empty-{1,2}_{a,b}.C "$modules/abi-empty-2.H" \
+        "$modules"/vla-{1,2}_{a,b}.C \
         "$modules"/local-static-1_{a,b,c}.C -C "$RUNNER_TEMP" "${logs[@]}"
     sha256sum "$archive" > "$archive.sha256"
     mv "$archive" "$archive.sha256" "$output/"
