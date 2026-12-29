@@ -299,6 +299,22 @@ function validateDependencies(dependencies) {
     }
 }
 
+// The published move.5 and earlier compilers predate these fixtures.
+export function validateGccModuleQualification(packageRevision, qualification) {
+    const revision = /^move\.(\d+)$/.exec(packageRevision);
+    if (!revision || Number(revision[1]) < 6) return;
+    if (qualification?.schemaVersion !== qualificationSchemaVersion ||
+        !Array.isArray(qualification.cases)) {
+        fail("missing GCC module qualification");
+    }
+    for (const id of ["gcc-abi-empty-1", "gcc-abi-empty-2", "gcc-vla-1", "gcc-vla-2"]) {
+        const matches = qualification.cases.filter(entry => entry.id === id);
+        if (matches.length !== 1 || matches[0].required !== true || matches[0].status !== "passed") {
+            fail(`missing required GCC module result: ${id}`);
+        }
+    }
+}
+
 export function validateBuildReceipt(receipt) {
     requireObject(receipt, "build receipt");
     if (receipt.schemaVersion !== buildReceiptSchemaVersion) {
@@ -404,6 +420,9 @@ export function validateBuildReceipt(receipt) {
         if (results.get(id)?.status !== "passed") {
             fail(`required qualification is absent or did not pass: ${id}`);
         }
+    }
+    if (component === "gcc") {
+        validateGccModuleQualification(receipt.packageRevision, qualification);
     }
     validateInstalledTree(receipt.installedTree);
     return receipt;

@@ -32,6 +32,25 @@ test("requires GCC reflection/modules evidence", () => {
     assert.equal(validateReleaseEvidence(evidence, artifact), evidence);
 });
 
+test("move.6 requires relocated module results, not just aggregate success", () => {
+    const {artifact, evidence} = fixture("gcc", [...common, "archive-reflection-and-modules"]);
+    validateReleaseEvidence(evidence, artifact, "move.5");
+    const check = () => validateReleaseEvidence(evidence, artifact, "move.6");
+    assert.throws(check, /missing GCC module qualification/);
+    const cases = ["gcc-abi-empty-1", "gcc-abi-empty-2", "gcc-vla-1", "gcc-vla-2"]
+        .map(id => ({id, required: true, status: "passed"}));
+    evidence.qualification = {schemaVersion: 1, cases};
+    check();
+    for (const entry of cases) {
+        evidence.qualification.cases = cases.filter(other => other !== entry);
+        assert.throws(check, new RegExp(entry.id));
+        evidence.qualification.cases.push({...entry, required: false, status: "skipped"});
+        assert.throws(check, new RegExp(entry.id));
+        evidence.qualification.cases.push(entry);
+        assert.throws(check, new RegExp(entry.id));
+    }
+});
+
 test("requires distinct clang runtime and module-LSP evidence", () => {
     const {artifact, evidence} = fixture("clangTools", [
         ...common, "archive-reflection-runtime", "archive-import-std-reflection",

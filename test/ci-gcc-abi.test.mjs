@@ -16,7 +16,10 @@ for (const [writer, reader] of [["16.2", "16.102"], ["16.102", "16.2"]]) {
             diagnostic.replace("error:", "warning:")]) {
             assert.throws(() => reject(stderr), /before decoding/);
         }
-        assert.throws(() => reject(diagnostic, 0), /before decoding/);
+        for (const status of [0, 2, 139, null]) {
+            assert.throws(() => reject(diagnostic, status), /before decoding/);
+        }
+        assert.throws(() => reject(`${diagnostic}\ncc1plus: internal compiler error: Aborted`), /before decoding/);
         assert.throws(() => reject(diagnostic, 1, true), /before decoding/);
     });
 }

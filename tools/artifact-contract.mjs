@@ -1,4 +1,4 @@
-import {canonicalJson} from "./build-receipt.mjs";
+import {canonicalJson, validateGccModuleQualification} from "./build-receipt.mjs";
 import {importedNamespaceProbeRevision} from "./record-clang-module-evidence.mjs";
 
 function fail(message) {
@@ -29,7 +29,7 @@ function validateModuleLspCase(entry, artifact) {
     }
 }
 
-export function validateReleaseEvidence(evidence, artifact) {
+export function validateReleaseEvidence(evidence, artifact, packageRevision) {
     if (evidence.schemaVersion !== 1 || evidence.component !== artifact.component ||
         evidence.profile !== artifact.profile ||
         evidence.artifact?.file !== artifact.file ||
@@ -58,6 +58,7 @@ export function validateReleaseEvidence(evidence, artifact) {
     ];
     if (artifact.component === "gcc") {
         required.push("archive-reflection-and-modules");
+        validateGccModuleQualification(packageRevision, evidence.qualification);
     } else if (artifact.component === "clangTools") {
         required.push("archive-reflection-runtime",
             "archive-import-std-reflection", "archive-module-lsp");
@@ -79,12 +80,12 @@ export function validateReleaseEvidence(evidence, artifact) {
     return evidence;
 }
 
-export function parseAndValidateReleaseEvidence(text, artifact) {
+export function parseAndValidateReleaseEvidence(text, artifact, packageRevision) {
     const evidence = JSON.parse(text);
     if (canonicalJson(evidence) !== text) {
         fail(`release evidence is not canonical JSON: ${artifact.evidence.file}`);
     }
-    return validateReleaseEvidence(evidence, artifact);
+    return validateReleaseEvidence(evidence, artifact, packageRevision);
 }
 
 export function validateReceiptIdentity(receipt, artifact, configuration) {

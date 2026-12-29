@@ -27,4 +27,4 @@ jobs:
           node --test test/gcc-recipe.test.mjs test/ci-gcc-abi.test.mjs test/package-gcc-linux.test.mjs
           test/package-gcc-windows.test.mjs test/qualify-gcc-linux.test.mjs
           test/qualify-gcc-windows.test.mjs test/build-receipt.test.mjs
-          test/toolchain-set.test.mjs test/release.test.mjs
+          test/artifact-contract.test.mjs test/toolchain-set.test.mjs test/release.test.mjs

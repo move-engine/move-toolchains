@@ -151,6 +151,25 @@ test("rejects a required qualification that did not pass", async (context) => {
         /required qualification did not pass/);
 });
 
+test("move.6 requires every module regression in the installed receipt", async (context) => {
+    const root = await fixture(context);
+    const {receipt} = await writeBuildReceipt(root, {...input(), packageRevision: "move.5"});
+    receipt.packageRevision = "move.6";
+    const cases = receipt.qualification.cases;
+    const ids = ["gcc-abi-empty-1", "gcc-abi-empty-2", "gcc-vla-1", "gcc-vla-2"];
+    for (const id of ids) cases.push({id, required: true, status: "passed"});
+    validateBuildReceipt(receipt);
+    for (const id of ids) {
+        const index = cases.findIndex(entry => entry.id === id);
+        const [entry] = cases.splice(index, 1);
+        assert.throws(() => validateBuildReceipt(receipt), new RegExp(id));
+        cases.push({id, required: false, status: "skipped"});
+        assert.throws(() => validateBuildReceipt(receipt), new RegExp(id));
+        cases.pop();
+        cases.push(entry);
+    }
+});
+
 test("requires complete reproducibility and qualification identity", async (context) => {
     const root = await fixture(context);
     const written = await writeBuildReceipt(root, input());

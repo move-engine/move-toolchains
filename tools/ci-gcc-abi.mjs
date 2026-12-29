@@ -21,7 +21,8 @@ export function checkRejection(result, objectExists, writer, reader) {
     const error = lines.findIndex(line => line.endsWith(`error: compiled module is version ${writer}`));
     const note = lines.findIndex(line => line.endsWith(`note: compiler is version ${reader}`));
     const bad = lines.findIndex(line => line.includes("Bad file data"));
-    assert.ok(result.status > 0 && !objectExists && error >= 0 && note > error && (bad < 0 || bad > error),
+    const crashed = /internal compiler error|segmentation fault|please submit a full bug report/i.test(result.stderr);
+    assert.ok(result.status === 1 && !crashed && !objectExists && error >= 0 && note > error && (bad < 0 || bad > error),
         `expected ${reader} to reject ${writer} before decoding (exit ${result.status}, object ${objectExists})\n${result.stderr}`);
 }
 

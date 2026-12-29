@@ -389,6 +389,7 @@ async function main() {
                 {id: "archive-runtime-closure", status: "passed"},
                 {id: "archive-reflection-and-modules", status: "passed"},
             ],
+            qualification: relocatedQualification.qualification,
             hostRuntime: relocatedQualification.hostRuntime,
         }));
         console.log(`package: ${archive}`);

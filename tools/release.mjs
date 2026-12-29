@@ -202,7 +202,8 @@ export async function verifyArtifacts(
         if (await sha256(evidenceFile) !== artifact.evidence.sha256) {
             fail(`release evidence hash disagrees with artifact ${artifact.id}`);
         }
-        parseAndValidateReleaseEvidence(evidenceText, artifact);
+        parseAndValidateReleaseEvidence(evidenceText, artifact,
+            configuration.components[artifact.component].packageRevision);
 
         const externallyVerified = options.verifyReceipt
             ? await options.verifyReceipt(artifact) : false;

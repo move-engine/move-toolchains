@@ -521,7 +521,8 @@ async function downloadToolchainSet(settings, tag) {
             if (await sha256(evidenceFile) !== artifact.evidence.sha256) {
                 fail(`release evidence hash disagrees with artifact ${artifact.id}`);
             }
-            parseAndValidateReleaseEvidence(evidenceText, artifact);
+            parseAndValidateReleaseEvidence(evidenceText, artifact,
+                releaseManifest.components[artifact.component].packageRevision);
             downloaded.set(artifact.id, {checksum, evidenceFile});
         }
 
