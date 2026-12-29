@@ -34,3 +34,14 @@ jobs:
           name: logs-gcc-glibc${{ matrix.glibc }}
           path: ${{ runner.temp }}/gcc-*.log
           retention-days: 7
+
+  abi:
+    needs: bootstrap
+    strategy:
+      fail-fast: false
+      matrix:
+        glibc: ['2.35', '2.38']
+    uses: ./.github/workflows/gcc-abi.yml
+    with:
+      profile: linux-x86_64-glibc${{ matrix.glibc }}
+      artifact: unqualified-gcc-glibc${{ matrix.glibc }}

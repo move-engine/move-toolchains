@@ -36,6 +36,16 @@ if ((& $git -C source rev-parse HEAD) -ne $recipe.source.revision -or
     throw 'Unexpected GCC source or prepared index'
 }
 Run $git @('-C','source','checkout-index','-u','--all')
+# The hosted handoff must link the same TLS cases as the packaged toolchain.
+$binutils = $recipe.dependencies | Where-Object id -eq 'binutils'
+$patch = $recipe.profile.linkerPatch
+Invoke-WebRequest -Uri $binutils.source -OutFile "$root/binutils.tar.xz"
+Copy-Item "$repo/$($patch.file)" "$root/linker.patch"
+if ((Get-FileHash "$root/binutils.tar.xz").Hash -ne $binutils.checksum.digest -or
+    (Get-FileHash "$root/linker.patch").Hash -ne $patch.sha256) {
+    throw 'Windows linker source or patch checksum mismatch'
+}
+Copy-Item "$repo/tools/windows/build-tls-linker.sh" "$root/build-tls-linker.sh"
 $base = (Resolve-Path "cache/$($lock.base.file)").Path
 Run $base @('-y','-oD:\move5')
 # Extract with a separate copy: the lock also updates the builder's own MSYS runtime.
@@ -58,7 +68,9 @@ $buildArgs = ($build.arguments -join ' ').Replace('@jobs@','4')
 $installArgs = $recipe.profile.phases[6].operations[0].arguments -join ' '
 $commands = @('set -euo pipefail',"cd $posix/source",'/usr/bin/autoreconf -fiv',"cd $posix/build",
     ('../source/configure ' + (($flags | ForEach-Object { "'$_'" }) -join ' ')),
-    "MSYS2_ARG_CONV_EXCL='$($build.environment.MSYS2_ARG_CONV_EXCL)' make $buildArgs", "make $installArgs")
+    "MSYS2_ARG_CONV_EXCL='$($build.environment.MSYS2_ARG_CONV_EXCL)' make $buildArgs", "make $installArgs",
+    'export PATH=/ucrt64/bin:/usr/bin CC=gcc CXX=g++',
+    "bash $posix/build-tls-linker.sh $posix/binutils.tar.xz $posix/linker.patch $posix/binutils-build $posix/install")
 [IO.File]::WriteAllText("$root/compile.sh", ($commands -join "`n") + "`n")
 $start = [Diagnostics.ProcessStartInfo]::new("$root/msys64/usr/bin/bash.exe")
 $start.UseShellExecute = $false
@@ -80,7 +92,6 @@ if ($process.ExitCode) { throw "GCC build exited with $($process.ExitCode)" }
 $env:Path = "$root/install/bin;$env:SystemRoot/System32"
 Run "$root/install/bin/g++.exe" @('--version')
 Set-Location $repo
-# The packager builds the corrected TLS linker later, before the link tests.
 @'
 import {qualifyGccModules} from './tools/qualify-gcc-modules.mjs';
 const root = 'D:/move5';
@@ -88,7 +99,13 @@ console.log(await qualifyGccModules(`${root}/install`, `${root}/source`, `${root
 '@ | & $node --input-type=module -
 if ($LASTEXITCODE) { throw 'Public GCC module regressions failed' }
 Set-Location $root
-$file = 'gcc-16.2.0-move.5-windows-x86_64-ucrt64-unqualified.tar.gz'
-Run $tar @('-czf',$file,'install','compile.sh','signatures.log')
+$file = "gcc-$($recipe.version)-$($recipe.packageRevision)-windows-x86_64-ucrt64-unqualified.tar.gz"
+@{ sourceRevision = $recipe.source.revision; sourceTree = $recipe.source.tree;
+   preparedTree = $recipe.profile.phases[3].operations[0].expectedTree } |
+    ConvertTo-Json | Set-Content -Encoding utf8NoBOM source.json
+$modules = 'gcc/testsuite/g++.dg/modules'
+$tests = @('abi-empty-1_a.C','abi-empty-1_b.C','abi-empty-2_a.C','abi-empty-2_b.C','abi-empty-2.H',
+           'local-static-1_a.C','local-static-1_b.C','local-static-1_c.C') | ForEach-Object { "$modules/$_" }
+Run $tar (@('-czf',$file,'install','compile.sh','signatures.log','source.json','-C','source') + $tests)
 $hash = (Get-FileHash $file).Hash.ToLowerInvariant()
 "$hash  $file" | Tee-Object -FilePath "$file.sha256"

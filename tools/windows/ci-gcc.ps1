@@ -57,9 +57,9 @@ const [root, workRoot, git, mode, inputPath, expectedHash] = process.argv.slice(
 assert.equal(process.platform, 'win32');
 assert.equal(process.arch, 'x64');
 const baseline = mode === 'Baseline';
-const revision = baseline ? 'move.4' : 'move.5';
+const revision = baseline ? 'move.4' : 'move.5+abi-empty-test';
 const sourceRevision = baseline ? '12af082a5ce26a882b3370e16da8d2143e8a7f10'
-    : 'e1f26923d0e863f1973bb35d3f98054c44073f7d';
+    : '738fbd3772d514df6910872c452d88ba779de2cf';
 const baselineRelease = '2bf5e3f898e29e3b907410e3797a812c8137c64a';
 const profile = 'windows-x86_64-ucrt64';
 const container = `gcc-16.2.0-${revision}`;

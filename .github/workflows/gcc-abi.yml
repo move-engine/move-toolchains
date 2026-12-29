@@ -1,0 +1,58 @@
+name: GCC module ABI
+on:
+  workflow_call:
+    inputs:
+      profile:
+        required: true
+        type: string
+      artifact:
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+# A failed qualification can be rerun without rebuilding GCC.
+jobs:
+  qualify:
+    runs-on: ${{ startsWith(inputs.profile, 'windows-') && 'windows-2025' || 'ubuntu-24.04' }}
+    timeout-minutes: 30
+    env:
+      PROFILE: ${{ inputs.profile }}
+      ROOT: ${{ startsWith(inputs.profile, 'windows-') && 'D:/abi' || '/tmp/gcc-abi' }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
+        with:
+          name: ${{ inputs.artifact }}
+          path: ${{ env.ROOT }}
+      - name: Verify the handoff and fetch the published compiler for this profile
+        shell: pwsh
+        run: node tools/ci-gcc-abi.mjs prepare $env:ROOT $env:PROFILE
+      - name: Check ABI and module compatibility on native Windows
+        if: runner.os == 'Windows'
+        run: node tools/ci-gcc-abi.mjs qualify $env:ROOT $env:PROFILE
+      - name: Check ABI and module compatibility on the exact glibc floor
+        if: runner.os == 'Linux'
+        run: |
+          case "$PROFILE" in
+            linux-x86_64-glibc2.35) distro=2204 ;;
+            linux-x86_64-glibc2.38) distro=2310 ;;
+            *) exit 1 ;;
+          esac
+          docker build -t gcc-abi - < "tools/linux/Dockerfile.gcc-ubuntu$distro"
+          docker run --rm --network none --user "$(id -u):$(id -g)" -e HOME=/tmp \
+            -v "$ROOT:/work" -v "$PWD:/recipe:ro" -v "$(command -v node):/usr/local/bin/node:ro" \
+            -w /recipe gcc-abi node tools/ci-gcc-abi.mjs qualify /work "$PROFILE"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: gcc-abi-${{ inputs.profile }}
+          path: ${{ env.ROOT }}/qualification.json
+          if-no-files-found: error
+          retention-days: 7

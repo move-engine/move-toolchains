@@ -106,3 +106,10 @@ jobs:
           name: logs-gcc-windows
           path: D:/move5/build.log
           retention-days: 7
+
+  abi:
+    needs: bootstrap
+    uses: ./.github/workflows/gcc-abi.yml
+    with:
+      profile: windows-x86_64-ucrt64
+      artifact: unqualified-gcc-windows
