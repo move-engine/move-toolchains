@@ -28,9 +28,9 @@ df -hP "$RUNNER_TEMP"
     || fail 'need at least 40 GiB free for a profiled bootstrap'
 work=$(mktemp -d "$RUNNER_TEMP/gcc-glibc${floor}.XXXXXX")
 readonly jobs=4
-kit="/opt/move-toolchains/gcc-16.2.0-move.5-glibc${floor}"
+kit="/opt/move-toolchains/gcc-16.2.0-move.6-glibc${floor}"
 output="$RUNNER_TEMP/artifacts"
-archive="gcc-16.2.0-move.5+vla-test-linux-x86_64-glibc${floor}-unqualified.tar.gz"
+archive="gcc-16.2.0-move.6-linux-x86_64-glibc${floor}-unqualified.tar.gz"
 mkdir -p "$output" "$work/home"
 [[ ! -e "$output/$archive" && ! -e "$output/$archive.sha256" ]] || fail 'handoff archive already exists'
 

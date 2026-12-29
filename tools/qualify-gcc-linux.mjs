@@ -90,7 +90,7 @@ async function compilerIdentity(install, environment) {
     const version = run(compiler, ["--version"], {env: environment});
     const fullVersion = run(compiler, ["-dumpfullversion"], {env: environment});
     const target = run(compiler, ["-dumpmachine"], {env: environment});
-    if (!version.includes("Move GCC 16.2.0 move.5+vla-test)") ||
+    if (!version.includes("Move GCC 16.2.0 move.6)") ||
         fullVersion !== "16.2.0" || target !== "x86_64-pc-linux-gnu") {
         fail(`unexpected Move GCC identity: ${version.split(/\r?\n/)[0]}, ${target}`);
     }

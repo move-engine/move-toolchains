@@ -1,7 +1,7 @@
 # Requires PowerShell 7 on native Windows x64.
 #   -MeasureOnly                             Report capacity, without downloading anything.
-#   -Baseline                                Check the published move.4 package, not move.5.
-#   -ArchivePath <zip> -Sha256 <bound-sha256>  Check a move.5 release candidate.
+#   -Baseline                                Check the published move.4 package, not move.6.
+#   -ArchivePath <zip> -Sha256 <bound-sha256>  Check a move.6 release candidate.
 # -WorkRoot defaults to RUNNER_TEMP. Full QA needs Node.js 22+, Git and Windows tar.
 # The baseline also needs the published move.4 commit in this Git checkout.
 # This is a check of an already packaged compiler, not the release bootstrap.
@@ -57,7 +57,9 @@ const [root, workRoot, git, mode, inputPath, expectedHash] = process.argv.slice(
 assert.equal(process.platform, 'win32');
 assert.equal(process.arch, 'x64');
 const baseline = mode === 'Baseline';
-const revision = baseline ? 'move.4' : 'move.5+vla-test';
+const revision = baseline ? 'move.4' : 'move.6';
+const regressions = ['gcc-pr125302', 'gcc-pr125302_part', 'gcc-abi-empty-1', 'gcc-abi-empty-2',
+    'gcc-vla-1', 'gcc-vla-2'];
 const sourceRevision = baseline ? '12af082a5ce26a882b3370e16da8d2143e8a7f10'
     : '10eee91284f670408543ad94d024c6435b4675be';
 const baselineRelease = '2bf5e3f898e29e3b907410e3797a812c8137c64a';
@@ -113,7 +115,7 @@ async function verifyReceipt(install) {
             assert.equal(canonicalJson(receipt.dependencies.find(entry => entry.id === dependency.id)),
                 canonicalJson(dependency));
         }
-        for (const id of ['gcc-pr125302', 'gcc-pr125302_part']) {
+        for (const id of regressions) {
             assert.ok(receipt.qualification.cases.some(entry => entry.id === id &&
                 entry.required === true && entry.status === 'passed'), `missing required receipt result: ${id}`);
         }
@@ -137,7 +139,10 @@ async function prepareTests(scratch, hostEnv) {
     if (!baseline) {
         const parts = ['a.C', 'b.C', 'c.C', 'd.C', 'e.C', 'f.C'];
         groups.pr125302 = groups.pr125302_part = parts;
-        names.push('pr125302.h');
+        for (const group of ['abi-empty-1', 'abi-empty-2', 'vla-1', 'vla-2']) {
+            groups[group] = ['a.C', 'b.C'];
+        }
+        names.push('pr125302.h', 'abi-empty-2.H');
     }
     for (const [group, parts] of Object.entries(groups)) {
         for (const part of parts) names.push(`${group}_${part}`);
@@ -160,6 +165,8 @@ async function prepareTests(scratch, hostEnv) {
         moduleQualifier = path.join(scratch, 'qualify-gcc-modules.mjs');
         await writeFile(alignmentPatch, readPublished(patch));
         await writeFile(moduleQualifier, readPublished('tools/qualify-gcc-modules.mjs'));
+    } else {
+        run(git, ['apply', path.join(root, 'patches/gcc/0004-windows-abi-empty-llp64.patch')], hostEnv, source);
     }
     run(git, ['apply', '--include=gcc/testsuite/g++.target/i386/pr54412-*.C', alignmentPatch], hostEnv, source);
     return {source, moduleQualifier};
@@ -219,7 +226,7 @@ int main() { return reflects() ? 0 : 1; }
         ...await qualifyGccModules(install, source, scratch, env),
     ];
     if (!baseline) {
-        for (const id of ['gcc-pr125302', 'gcc-pr125302_part']) {
+        for (const id of regressions) {
             assert.ok(cases.includes(id), `regression group did not run: ${id}`);
         }
     }
@@ -271,8 +278,8 @@ try {
     const install = path.join(scratch, archiveRoot);
     await verifyReceipt(install);
     await qualifyCompiler(install, scratch, hostEnv);
-    console.log(baseline ? 'PASS: released move.4 baseline only; PR125302 not run and no move.5 result.'
-        : 'PASS: move.5 archive verified and public native Windows regressions passed.');
+    console.log(baseline ? 'PASS: released move.4 baseline only; PR125302 not run and no move.6 result.'
+        : 'PASS: move.6 archive verified and public native Windows regressions passed.');
 } finally {
     await rm(scratch, {recursive: true, force: true});
 }

@@ -1,4 +1,4 @@
-import {spawnSync} from "node:child_process";
+import {execFileSync, spawnSync} from "node:child_process";
 import {copyFile, mkdir} from "node:fs/promises";
 import path from "node:path";
 
@@ -45,6 +45,18 @@ export async function qualifyGccModules(install, source, scratch, environment) {
                 throw new Error(`${name}: compilation failed\n${result.stderr}`);
             }
         }
+        cases.push(`gcc-${group}`);
+    }
+    // Import success alone cannot detect a calling convention mismatch.
+    for (const group of ["abi-empty-1", "abi-empty-2", "vla-1", "vla-2"]) {
+        const cwd = path.join(scratch, group);
+        await mkdir(cwd);
+        const flags = ["-std=c++26", "-fmodules", "-O2"];
+        const input = part => path.join(directory, `${group}_${part}.C`);
+        const app = path.join(cwd, process.platform === "win32" ? "test.exe" : "test");
+        execFileSync(compiler, [...flags, "-c", input("a"), "-o", "producer.o"], {cwd, env});
+        execFileSync(compiler, [...flags, input("b"), "producer.o", "-o", app], {cwd, env});
+        execFileSync(app, [], {cwd, env});
         cases.push(`gcc-${group}`);
     }
     return cases;

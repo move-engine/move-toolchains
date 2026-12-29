@@ -9,7 +9,7 @@ if (!$IsWindows -or [Runtime.InteropServices.RuntimeInformation]::ProcessArchite
 $repo = (Resolve-Path "$PSScriptRoot/../..").Path
 $recipe = Get-Content "$repo/recipes/gcc/windows-x86_64-ucrt64.json" -Raw | ConvertFrom-Json
 $lock = Get-Content "$repo/$($recipe.profile.builder.lock.file)" -Raw | ConvertFrom-Json
-$root = 'D:/move5'
+$root = 'D:/move6'
 if ([IO.DriveInfo]::new('D').AvailableFreeSpace -lt 80GB) { throw 'GCC requires 80 GiB free on D:' }
 $git = (Get-Command git.exe).Source
 $node = (Get-Command node.exe).Source
@@ -47,9 +47,9 @@ if ((Get-FileHash "$root/binutils.tar.xz").Hash -ne $binutils.checksum.digest -o
 }
 Copy-Item "$repo/tools/windows/build-tls-linker.sh" "$root/build-tls-linker.sh"
 $base = (Resolve-Path "cache/$($lock.base.file)").Path
-Run $base @('-y','-oD:\move5')
+Run $base @('-y','-oD:\move6')
 # Extract with a separate copy: the lock also updates the builder's own MSYS runtime.
-Run $base @('-y','-oD:\move5\bootstrap')
+Run $base @('-y','-oD:\move6\bootstrap')
 $bsdtar = "$root/bootstrap/msys64/usr/bin/bsdtar.exe"
 foreach ($name in 'install','build','temp','checks') { New-Item -ItemType Directory $name | Out-Null }
 foreach ($pkg in $lock.packages) {
@@ -59,7 +59,7 @@ foreach ($pkg in $lock.packages) {
         Run $bsdtar @('-xf',$file,'-C','install','--strip-components','1','ucrt64')
     }
 }
-$posix = '/d/move5'
+$posix = '/d/move6'
 $flags = $recipe.profile.phases[4].operations[0].arguments | ForEach-Object {
     $_.Replace('@install@',"$posix/install").Replace('@sysroot@',"$posix/install").Replace('@sysroot-windows@',"$root/install")
 }
@@ -94,7 +94,7 @@ Run "$root/install/bin/g++.exe" @('--version')
 Set-Location $repo
 @'
 import {qualifyGccModules} from './tools/qualify-gcc-modules.mjs';
-const root = 'D:/move5';
+const root = 'D:/move6';
 console.log(await qualifyGccModules(`${root}/install`, `${root}/source`, `${root}/checks`, process.env));
 '@ | & $node --input-type=module -
 if ($LASTEXITCODE) { throw 'Public GCC module regressions failed' }

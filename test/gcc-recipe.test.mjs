@@ -30,7 +30,7 @@ test("loads the exact Windows UCRT64 Move GCC recipe", async () => {
         "738fbd3772d514df6910872c452d88ba779de2cf",
         "10eee91284f670408543ad94d024c6435b4675be",
     ]);
-    assert.equal(loaded.recipe.packageRevision, "move.5+vla-test");
+    assert.equal(loaded.recipe.packageRevision, "move.6");
     assert.equal(loaded.recipe.profile.runtime.family, "ucrt");
     assert.equal(loaded.recipe.profile.threadModel, "posix");
     assert.equal(loaded.recipe.profile.exceptionModel, "seh");
@@ -92,7 +92,7 @@ test("produces a complete read-only normalized derivation plan", async () => {
     assert.equal(plan.roots.source, "@workspace@/source/gcc");
     assert.equal(plan.environmentPolicy.mode, "allowlist-plus-recipe");
     assert.ok(plan.phases[4].operations[0].arguments.includes(
-        "--with-pkgversion=Move GCC 16.2.0 move.5+vla-test"));
+        "--with-pkgversion=Move GCC 16.2.0 move.6"));
 });
 
 test("rejects profile, dependency, patch, builder, and payload drift", async () => {

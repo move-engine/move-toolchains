@@ -126,7 +126,7 @@ configure_arguments=(
     "--disable-nls"
     "--disable-werror"
     "--with-system-zlib"
-    "--with-pkgversion=Move GCC 16.2.0 move.5+vla-test"
+    "--with-pkgversion=Move GCC 16.2.0 move.6"
     "--with-bugurl=https://github.com/move-engine/gcc/issues"
     "--with-boot-ldflags=-static-libstdc++ -static-libgcc"
     "--with-stage1-ldflags=-static-libstdc++ -static-libgcc"

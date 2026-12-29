@@ -11,7 +11,8 @@ import {qualifyImportStd} from "./qualify-gcc-import-std.mjs";
 const windows = process.platform === "win32";
 const exe = windows ? ".exe" : "";
 const version = "16.2.0";
-const revision = "move.5+vla-test";
+const revision = "move.6";
+const baselineRelease = "8ebce58b3709fd1984ae190be0942390cd61d318";
 
 // read_config sets overrun after issuing the version error. A later generic
 // error is harmless, but a decoder failure alone must never count as a pass.
@@ -25,7 +26,9 @@ export function checkRejection(result, objectExists, writer, reader) {
 }
 
 async function prepare(root, profile) {
-    const manifest = JSON.parse(readFileSync(new URL("../toolchains.json", import.meta.url)));
+    // Keep the old reader fixed even after the release manifest advances.
+    const manifest = JSON.parse(execFileSync("git", ["show", `${baselineRelease}:toolchains.json`],
+        {cwd: new URL("../", import.meta.url), encoding: "utf8"}));
     const published = manifest.artifacts.find(a => a.component === "gcc" && a.profile === profile);
     assert.equal(published.derivation.sourceRevision, "e1f26923d0e863f1973bb35d3f98054c44073f7d");
     const archive = `gcc-${version}-${revision}-${profile}-unqualified.tar.gz`;

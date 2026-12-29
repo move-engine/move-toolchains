@@ -21,7 +21,7 @@
       "version": "2.47"
     }
   ],
-  "packageRevision": "move.5+vla-test",
+  "packageRevision": "move.6",
   "profile": {
     "builder": {
       "bootstrapRuntimePackages": [
@@ -325,7 +325,7 @@
               "--with-mpfr=@install@",
               "--with-mpc=@install@",
               "--with-isl=@install@",
-              "--with-pkgversion=Move GCC 16.2.0 move.5+vla-test",
+              "--with-pkgversion=Move GCC 16.2.0 move.6",
               "--with-bugurl=https://github.com/move-engine/gcc/issues",
               "--with-gnu-as",
               "--with-gnu-ld",
