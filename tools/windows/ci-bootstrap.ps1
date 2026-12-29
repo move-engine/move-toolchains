@@ -105,6 +105,7 @@ $file = "gcc-$($recipe.version)-$($recipe.packageRevision)-windows-x86_64-ucrt64
     ConvertTo-Json | Set-Content -Encoding utf8NoBOM source.json
 $modules = 'gcc/testsuite/g++.dg/modules'
 $tests = @('abi-empty-1_a.C','abi-empty-1_b.C','abi-empty-2_a.C','abi-empty-2_b.C','abi-empty-2.H',
+           'vla-1_a.C','vla-1_b.C','vla-2_a.C','vla-2_b.C',
            'local-static-1_a.C','local-static-1_b.C','local-static-1_c.C') | ForEach-Object { "$modules/$_" }
 Run $tar (@('-czf',$file,'install','compile.sh','signatures.log','source.json','-C','source') + $tests)
 $hash = (Get-FileHash $file).Hash.ToLowerInvariant()

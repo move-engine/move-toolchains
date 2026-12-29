@@ -160,7 +160,7 @@ function validateCompiler(install) {
     const version = run(compiler, ["--version"], {env: environment});
     const target = run(compiler, ["-dumpmachine"], {env: environment});
     const fullVersion = run(compiler, ["-dumpfullversion"], {env: environment});
-    if (!version.includes("Move GCC 16.2.0 move.5+abi-empty-test)") ||
+    if (!version.includes("Move GCC 16.2.0 move.5+vla-test)") ||
         target !== "x86_64-w64-mingw32" || fullVersion !== "16.2.0") {
         fail(`unexpected compiler identity: ${version.split(/\r?\n/)[0]}, ${target}`);
     }

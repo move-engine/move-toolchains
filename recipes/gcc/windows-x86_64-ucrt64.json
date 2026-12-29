@@ -21,7 +21,7 @@
       "version": "2.47"
     }
   ],
-  "packageRevision": "move.5+abi-empty-test",
+  "packageRevision": "move.5+vla-test",
   "profile": {
     "builder": {
       "bootstrapRuntimePackages": [
@@ -260,7 +260,7 @@
         "id": "prepare-gcc",
         "operations": [
           {
-            "expectedTree": "d6774743e13b45086c822a4d8553077a4a1bedb1",
+            "expectedTree": "20fef6536e6b07b3ffae0ea3c9e4c740453101a6",
             "id": "prepare-gcc.apply-exact-patch-set",
             "kind": "apply-exact-patch-set",
             "mode": "git-apply-three-way-index",
@@ -325,7 +325,7 @@
               "--with-mpfr=@install@",
               "--with-mpc=@install@",
               "--with-isl=@install@",
-              "--with-pkgversion=Move GCC 16.2.0 move.5+abi-empty-test",
+              "--with-pkgversion=Move GCC 16.2.0 move.5+vla-test",
               "--with-bugurl=https://github.com/move-engine/gcc/issues",
               "--with-gnu-as",
               "--with-gnu-ld",
@@ -427,13 +427,14 @@
       "13840e0118e8550888a8af3bf451b5a10d1c513b",
       "e1f26923d0e863f1973bb35d3f98054c44073f7d",
       "eb13d05d618dc3486a6f4966330b1ffdec777c0b",
-      "738fbd3772d514df6910872c452d88ba779de2cf"
+      "738fbd3772d514df6910872c452d88ba779de2cf",
+      "10eee91284f670408543ad94d024c6435b4675be"
     ],
     "repository": "https://github.com/move-engine/gcc.git",
-    "revision": "738fbd3772d514df6910872c452d88ba779de2cf",
-    "tree": "0b03497e3a3be1f6740f08f4218150b4c3e6a56d",
+    "revision": "10eee91284f670408543ad94d024c6435b4675be",
+    "tree": "89e074c603d37fd2c679f0fe88e763982e32dc06",
     "upstreamBaseRevision": "78d4ac73dd391005b895a6148cd9831e28e1208b"
   },
-  "sourceDateEpoch": 1798444726,
+  "sourceDateEpoch": 1798532629,
   "version": "16.2.0"
 }

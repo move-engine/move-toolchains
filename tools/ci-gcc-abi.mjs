@@ -11,7 +11,7 @@ import {qualifyImportStd} from "./qualify-gcc-import-std.mjs";
 const windows = process.platform === "win32";
 const exe = windows ? ".exe" : "";
 const version = "16.2.0";
-const revision = windows ? "move.5+abi-empty-test" : "move.5+vla-test";
+const revision = "move.5+vla-test";
 
 // read_config sets overrun after issuing the version error. A later generic
 // error is harmless, but a decoder failure alone must never count as a pass.
@@ -119,12 +119,10 @@ async function qualify(root, profile) {
         }
     }
     const checks = [];
-    if (!windows) {
-        for (const [group, std] of [["vla-1", "c++20"], ["vla-1", "c++26"], ["vla-2", "c++26"]]) {
-            for (const optimization of ["-O0", "-O2"]) {
-                checkPair(root, std, group, candidate, baseline, candidate, optimization);
-                checks.push(`${group}-${std}${optimization}`);
-            }
+    for (const [group, std] of [["vla-1", "c++20"], ["vla-1", "c++26"], ["vla-2", "c++26"]]) {
+        for (const optimization of ["-O0", "-O2"]) {
+            checkPair(root, std, group, candidate, baseline, candidate, optimization);
+            checks.push(`${group}-${std}${optimization}`);
         }
     }
     checks.push(...await qualifyImportStd(candidate.install, root, root, candidate.env));

@@ -18,7 +18,7 @@ test("loads the exact Windows UCRT64 Move GCC recipe", async () => {
     const loaded = await loadGccRecipe(recipePath);
     assert.match(loaded.digest, /^[0-9a-f]{64}$/);
     assert.equal(loaded.recipe.source.revision,
-        "738fbd3772d514df6910872c452d88ba779de2cf");
+        "10eee91284f670408543ad94d024c6435b4675be");
     assert.deepEqual(loaded.recipe.source.patchRevisions, [
         "ced2ae7f6670c0371e0464e5aaa888c44ebd012a",
         "8c599a8ea8795a9a777b583b520bc5b59249613b",
@@ -28,8 +28,9 @@ test("loads the exact Windows UCRT64 Move GCC recipe", async () => {
         "e1f26923d0e863f1973bb35d3f98054c44073f7d",
         "eb13d05d618dc3486a6f4966330b1ffdec777c0b",
         "738fbd3772d514df6910872c452d88ba779de2cf",
+        "10eee91284f670408543ad94d024c6435b4675be",
     ]);
-    assert.equal(loaded.recipe.packageRevision, "move.5+abi-empty-test");
+    assert.equal(loaded.recipe.packageRevision, "move.5+vla-test");
     assert.equal(loaded.recipe.profile.runtime.family, "ucrt");
     assert.equal(loaded.recipe.profile.threadModel, "posix");
     assert.equal(loaded.recipe.profile.exceptionModel, "seh");
@@ -49,7 +50,7 @@ test("keeps Move compiler patches separate from selected Windows host patches", 
         "patches/gcc/0004-windows-abi-empty-llp64.patch",
     ]);
     assert.equal(recipe.profile.phases[3].operations[0].expectedTree,
-        "d6774743e13b45086c822a4d8553077a4a1bedb1");
+        "20fef6536e6b07b3ffae0ea3c9e4c740453101a6");
 });
 
 test("uses locked MSYS2 dependencies without shipping its bootstrap GCC", async () => {
@@ -91,7 +92,7 @@ test("produces a complete read-only normalized derivation plan", async () => {
     assert.equal(plan.roots.source, "@workspace@/source/gcc");
     assert.equal(plan.environmentPolicy.mode, "allowlist-plus-recipe");
     assert.ok(plan.phases[4].operations[0].arguments.includes(
-        "--with-pkgversion=Move GCC 16.2.0 move.5+abi-empty-test"));
+        "--with-pkgversion=Move GCC 16.2.0 move.5+vla-test"));
 });
 
 test("rejects profile, dependency, patch, builder, and payload drift", async () => {

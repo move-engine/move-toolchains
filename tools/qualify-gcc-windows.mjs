@@ -11,8 +11,8 @@ import process from "node:process";
 import {fileURLToPath} from "node:url";
 
 const scriptPath = fileURLToPath(import.meta.url);
-const expectedRevision = "738fbd3772d514df6910872c452d88ba779de2cf";
-const expectedTree = "d6774743e13b45086c822a4d8553077a4a1bedb1";
+const expectedRevision = "10eee91284f670408543ad94d024c6435b4675be";
+const expectedTree = "20fef6536e6b07b3ffae0ea3c9e4c740453101a6";
 const probeRevision = "06105d7c2cc9fa78c6db10231ace8c6847cadb67";
 const systemDlls = new Set([
     "advapi32.dll", "bcrypt.dll", "comdlg32.dll", "crypt32.dll",
@@ -131,7 +131,7 @@ async function compilerIdentity(install, environment) {
     const version = run(compiler, ["--version"], {env: environment});
     const fullVersion = run(compiler, ["-dumpfullversion"], {env: environment});
     const target = run(compiler, ["-dumpmachine"], {env: environment});
-    if (!version.includes("Move GCC 16.2.0 move.5+abi-empty-test)") ||
+    if (!version.includes("Move GCC 16.2.0 move.5+vla-test)") ||
         fullVersion !== "16.2.0" || target !== "x86_64-w64-mingw32") {
         fail(`unexpected Move GCC identity: ${version.split(/\r?\n/)[0]}, ${target}`);
     }
