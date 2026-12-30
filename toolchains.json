@@ -1,20 +1,20 @@
 {
   "schemaVersion": 2,
   "release": {
-    "tag": "toolchains-2026.12.28",
-    "title": "Move toolchains 2026.12.28",
-    "notes": "GCC 16.2.0 move.5 fixes a “Bad file data” error when C++ modules import a class declaration and its definition from different modules. Windows packaging uses Intel SDE for the AVX2 alignment test. Release qualification also requires a native AVX2 run on the same ZIP."
+    "tag": "toolchains-2026.12.30",
+    "title": "Move toolchains 2026.12.30",
+    "notes": "GCC 16.2.0 move.6 preserves empty class layout across module boundaries, fixes imports that use std::inplace_vector and std::start_lifetime_as_array, and merges lambda members across independent imports. Rebuild all compiled module interfaces, including those from earlier test builds. Clang tools are unchanged."
   },
   "components": {
     "gcc": {
       "version": "16.2.0",
-      "packageRevision": "move.5",
+      "packageRevision": "move.6",
       "minimumCompatibleVersion": "16.1.0",
       "source": {
         "repository": "https://github.com/move-engine/gcc.git",
-        "revision": "e1f26923d0e863f1973bb35d3f98054c44073f7d",
+        "revision": "459b428ff0354c430137c97fd46f07c2d197fc1f",
         "upstreamBaseRevision": "78d4ac73dd391005b895a6148cd9831e28e1208b",
-        "patchRevisions": ["ced2ae7f6670c0371e0464e5aaa888c44ebd012a", "8c599a8ea8795a9a777b583b520bc5b59249613b", "b0f78bdbd68d027425a72161c7f8e16bbf81b9a5", "12af082a5ce26a882b3370e16da8d2143e8a7f10", "13840e0118e8550888a8af3bf451b5a10d1c513b", "e1f26923d0e863f1973bb35d3f98054c44073f7d"]
+        "patchRevisions": ["ced2ae7f6670c0371e0464e5aaa888c44ebd012a", "8c599a8ea8795a9a777b583b520bc5b59249613b", "b0f78bdbd68d027425a72161c7f8e16bbf81b9a5", "12af082a5ce26a882b3370e16da8d2143e8a7f10", "13840e0118e8550888a8af3bf451b5a10d1c513b", "e1f26923d0e863f1973bb35d3f98054c44073f7d", "eb13d05d618dc3486a6f4966330b1ffdec777c0b", "738fbd3772d514df6910872c452d88ba779de2cf", "10eee91284f670408543ad94d024c6435b4675be", "459b428ff0354c430137c97fd46f07c2d197fc1f"]
       },
       "releaseBaseUrl": "https://ftp.gnu.org/gnu/gcc"
     },
@@ -88,19 +88,19 @@
       "id": "gcc-windows-x86_64-ucrt64",
       "component": "gcc",
       "profile": "windows-x86_64-ucrt64",
-      "file": "gcc-16.2.0-move.5-windows-x86_64-ucrt64.zip",
-      "checksumFile": "gcc-16.2.0-move.5-windows-x86_64-ucrt64.zip.sha256",
-      "archiveRoot": "gcc-16.2.0-move.5/install",
-      "sha256": "e4b7f1834d13bbb3fefee0cc3b6f14d59e47fa4a9f97e3858c216c5b660112f9",
-      "bytes": 173233274,
+      "file": "gcc-16.2.0-move.6-windows-x86_64-ucrt64.zip",
+      "checksumFile": "gcc-16.2.0-move.6-windows-x86_64-ucrt64.zip.sha256",
+      "archiveRoot": "gcc-16.2.0-move.6/install",
+      "sha256": "bb540affd19eb72547f05885b85941fdeb595058082a2414c211a546e89be4a2",
+      "bytes": 173237674,
       "derivation": {
-        "sourceRevision": "e1f26923d0e863f1973bb35d3f98054c44073f7d",
+        "sourceRevision": "459b428ff0354c430137c97fd46f07c2d197fc1f",
         "upstreamBaseRevision": "78d4ac73dd391005b895a6148cd9831e28e1208b",
-        "patchRevisions": ["ced2ae7f6670c0371e0464e5aaa888c44ebd012a", "8c599a8ea8795a9a777b583b520bc5b59249613b", "b0f78bdbd68d027425a72161c7f8e16bbf81b9a5", "12af082a5ce26a882b3370e16da8d2143e8a7f10", "13840e0118e8550888a8af3bf451b5a10d1c513b", "e1f26923d0e863f1973bb35d3f98054c44073f7d"],
-        "configurationDigest": "3612880197959e3a1b05311c16f5cd039db4f70b1837a561d2540ceae2674754"
+        "patchRevisions": ["ced2ae7f6670c0371e0464e5aaa888c44ebd012a", "8c599a8ea8795a9a777b583b520bc5b59249613b", "b0f78bdbd68d027425a72161c7f8e16bbf81b9a5", "12af082a5ce26a882b3370e16da8d2143e8a7f10", "13840e0118e8550888a8af3bf451b5a10d1c513b", "e1f26923d0e863f1973bb35d3f98054c44073f7d", "eb13d05d618dc3486a6f4966330b1ffdec777c0b", "738fbd3772d514df6910872c452d88ba779de2cf", "10eee91284f670408543ad94d024c6435b4675be", "459b428ff0354c430137c97fd46f07c2d197fc1f"],
+        "configurationDigest": "406da48fee011ba9fb26c7ab2d232d721ba7b404edef81030a8654ab97fc9746"
       },
-      "receipt": {"schemaVersion": 1, "file": "move-build-receipt.json", "sha256": "6ee81bc8fa76e2145f41a17be885f272d62ac4fdd7349dfe81e98866c61f1806", "installedTreeDigest": "228c997ac892a5092242335b320c6db24cef21e7521e5cda08f83abc340cca98"},
-      "evidence": {"schemaVersion": 1, "file": "gcc-16.2.0-move.5-windows-x86_64-ucrt64.zip.evidence.json", "sha256": "f5f4654f3ad276f0c1e0913808a24da8801470fbafc5c2fcd657761f7fa34d0a"}
+      "receipt": {"schemaVersion": 1, "file": "move-build-receipt.json", "sha256": "4b0b10c6537eb30e52da9d24d80f7a9af28eb4d3e65ab22f3453284f9ae7b652", "installedTreeDigest": "dcc8f8c57ea0bf1376bcf31fc89b1268fff11fcd8464098b8b0d02d659b08ed9"},
+      "evidence": {"schemaVersion": 1, "file": "gcc-16.2.0-move.6-windows-x86_64-ucrt64.zip.evidence.json", "sha256": "ca6b960d7ba6d2b6fefc5c64f63fc56b5a19fae22d5318332e2031ecf79ac364"}
     },
     {
       "id": "clang-tools-windows-x86_64-ucrt64",
@@ -124,19 +124,19 @@
       "id": "gcc-linux-x86_64-glibc2.38",
       "component": "gcc",
       "profile": "linux-x86_64-glibc2.38",
-      "file": "gcc-16.2.0-move.5-linux-x86_64-glibc2.38.tar.gz",
-      "checksumFile": "gcc-16.2.0-move.5-linux-x86_64-glibc2.38.tar.gz.sha256",
-      "archiveRoot": "gcc-16.2.0-move.5/install",
-      "sha256": "588edec4e30974f13babea511ee2142a81236f4cf19f5d8de53ce45843822204",
-      "bytes": 174291697,
+      "file": "gcc-16.2.0-move.6-linux-x86_64-glibc2.38.tar.gz",
+      "checksumFile": "gcc-16.2.0-move.6-linux-x86_64-glibc2.38.tar.gz.sha256",
+      "archiveRoot": "gcc-16.2.0-move.6/install",
+      "sha256": "86775af6e501c161395106fab68aef07d044e31fb285cc3001066dc5f95c3d4c",
+      "bytes": 174300742,
       "derivation": {
-        "sourceRevision": "e1f26923d0e863f1973bb35d3f98054c44073f7d",
+        "sourceRevision": "459b428ff0354c430137c97fd46f07c2d197fc1f",
         "upstreamBaseRevision": "78d4ac73dd391005b895a6148cd9831e28e1208b",
-        "patchRevisions": ["ced2ae7f6670c0371e0464e5aaa888c44ebd012a", "8c599a8ea8795a9a777b583b520bc5b59249613b", "b0f78bdbd68d027425a72161c7f8e16bbf81b9a5", "12af082a5ce26a882b3370e16da8d2143e8a7f10", "13840e0118e8550888a8af3bf451b5a10d1c513b", "e1f26923d0e863f1973bb35d3f98054c44073f7d"],
-        "configurationDigest": "41a2d4c5fd4ea1d784f70ca918e3d03124db4a410761a963b8545e7a60784a79"
+        "patchRevisions": ["ced2ae7f6670c0371e0464e5aaa888c44ebd012a", "8c599a8ea8795a9a777b583b520bc5b59249613b", "b0f78bdbd68d027425a72161c7f8e16bbf81b9a5", "12af082a5ce26a882b3370e16da8d2143e8a7f10", "13840e0118e8550888a8af3bf451b5a10d1c513b", "e1f26923d0e863f1973bb35d3f98054c44073f7d", "eb13d05d618dc3486a6f4966330b1ffdec777c0b", "738fbd3772d514df6910872c452d88ba779de2cf", "10eee91284f670408543ad94d024c6435b4675be", "459b428ff0354c430137c97fd46f07c2d197fc1f"],
+        "configurationDigest": "b5b854d7bdc2db06279ac5f89053a45d722e5d63e1bf8d921b0fc5dd0d1d2581"
       },
-      "receipt": {"schemaVersion": 1, "file": "move-build-receipt.json", "sha256": "d50d999c25eade4d45347e52cd2aef468185399bd8893d0ccd23143b6970dee4", "installedTreeDigest": "d26af703e6df308f72dacaccd34d1cdab51c6549f133ddcedb8e8bb8e0950501"},
-      "evidence": {"schemaVersion": 1, "file": "gcc-16.2.0-move.5-linux-x86_64-glibc2.38.tar.gz.evidence.json", "sha256": "3261e2e086a7036739dd182260fb8e3b45f4ffee41d9be78415f73a82d876e78"}
+      "receipt": {"schemaVersion": 1, "file": "move-build-receipt.json", "sha256": "2cf44ae2226df26446e2ca57d0ba578e45c5a558846f2e6580118041a3888796", "installedTreeDigest": "7eb82c7780cf8219d14e024bf3b7aad4652bbc637343fe40478ff80b5af5c0d6"},
+      "evidence": {"schemaVersion": 1, "file": "gcc-16.2.0-move.6-linux-x86_64-glibc2.38.tar.gz.evidence.json", "sha256": "249f0c8a0fb3c3bd1157efd845f450ec55cdc04a821774ab6817d6d78f40970e"}
     },
     {
       "id": "clang-tools-linux-x86_64-glibc2.38",
@@ -160,19 +160,19 @@
       "id": "gcc-linux-x86_64-glibc2.35",
       "component": "gcc",
       "profile": "linux-x86_64-glibc2.35",
-      "file": "gcc-16.2.0-move.5-linux-x86_64-glibc2.35.tar.gz",
-      "checksumFile": "gcc-16.2.0-move.5-linux-x86_64-glibc2.35.tar.gz.sha256",
-      "archiveRoot": "gcc-16.2.0-move.5/install",
-      "sha256": "66b19d27370d73d66856e1bdd7e4591eb2d8aa4da1a8dc42f6c34bd2c8c7e1ac",
-      "bytes": 176286119,
+      "file": "gcc-16.2.0-move.6-linux-x86_64-glibc2.35.tar.gz",
+      "checksumFile": "gcc-16.2.0-move.6-linux-x86_64-glibc2.35.tar.gz.sha256",
+      "archiveRoot": "gcc-16.2.0-move.6/install",
+      "sha256": "7d3e3163afeaf3ad46bfd92d96013a07a1aac8f28d3b5ae5af0a97f996d4be8b",
+      "bytes": 176289242,
       "derivation": {
-        "sourceRevision": "e1f26923d0e863f1973bb35d3f98054c44073f7d",
+        "sourceRevision": "459b428ff0354c430137c97fd46f07c2d197fc1f",
         "upstreamBaseRevision": "78d4ac73dd391005b895a6148cd9831e28e1208b",
-        "patchRevisions": ["ced2ae7f6670c0371e0464e5aaa888c44ebd012a", "8c599a8ea8795a9a777b583b520bc5b59249613b", "b0f78bdbd68d027425a72161c7f8e16bbf81b9a5", "12af082a5ce26a882b3370e16da8d2143e8a7f10", "13840e0118e8550888a8af3bf451b5a10d1c513b", "e1f26923d0e863f1973bb35d3f98054c44073f7d"],
-        "configurationDigest": "df0f598802facfdca432fd58b110fb6a5c7dc3e77680f3afc73f8f5421e479fb"
+        "patchRevisions": ["ced2ae7f6670c0371e0464e5aaa888c44ebd012a", "8c599a8ea8795a9a777b583b520bc5b59249613b", "b0f78bdbd68d027425a72161c7f8e16bbf81b9a5", "12af082a5ce26a882b3370e16da8d2143e8a7f10", "13840e0118e8550888a8af3bf451b5a10d1c513b", "e1f26923d0e863f1973bb35d3f98054c44073f7d", "eb13d05d618dc3486a6f4966330b1ffdec777c0b", "738fbd3772d514df6910872c452d88ba779de2cf", "10eee91284f670408543ad94d024c6435b4675be", "459b428ff0354c430137c97fd46f07c2d197fc1f"],
+        "configurationDigest": "7d45e75542617312535eddd3db70b93d74dda3c71084f63f8a4fab5991865d28"
       },
-      "receipt": {"schemaVersion": 1, "file": "move-build-receipt.json", "sha256": "00a45151fe5a153031d2893b45fa72728c81b7ccff91beb315d8d48159135088", "installedTreeDigest": "92e267fe8c9613e0e82bedc7400a8d045ab854fd36d1669445ce3639bc73cfdc"},
-      "evidence": {"schemaVersion": 1, "file": "gcc-16.2.0-move.5-linux-x86_64-glibc2.35.tar.gz.evidence.json", "sha256": "5ebe876517cc1e27406764c5567cc1f0abed0329b89a2ffb11812482d7891323"}
+      "receipt": {"schemaVersion": 1, "file": "move-build-receipt.json", "sha256": "200ed208303c63dda34257f00773eed9d8056e194c09d1b788594945d3367945", "installedTreeDigest": "1b48e3e03dfb4912bd022c3b214d03daa5c5001120d37d4193c9526801f3a695"},
+      "evidence": {"schemaVersion": 1, "file": "gcc-16.2.0-move.6-linux-x86_64-glibc2.35.tar.gz.evidence.json", "sha256": "827c0ec2e6eeb166dba52566f09809d5e64ea5f380c0a0a08197415cbf8de96c"}
     },
     {
       "id": "clang-tools-linux-x86_64-glibc2.35",
