@@ -83,6 +83,22 @@ image_id=$(docker image inspect --format '{{.Id}}' "$builder")
     printf 'regression_node=%s\nregression_node_sha256=%s\n' "$node_release" "$node_sha256"
 } > "$work/builder-image.txt"
 
+if [[ "$floor" == 2.35 ]]; then
+    # Prepare the test-only dependencies before spending time on the bootstrap.
+    test_image="${builder}-dejagnu"
+    run_logged "$RUNNER_TEMP/gcc-dejagnu-image.log" timeout --kill-after=15s 5m \
+        docker build --platform linux/amd64 --progress plain --tag "$test_image" \
+        --build-arg "BUILDER=$builder" - <<'DOCKERFILE'
+ARG BUILDER
+FROM ${BUILDER}
+ARG DEBIAN_FRONTEND=noninteractive
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends dejagnu \
+    && rm -rf /var/lib/apt/lists/*
+DOCKERFILE
+    trap 'docker image rm "$test_image" >/dev/null || true' EXIT
+fi
+
 # Both the build and the public checks run without network access.
 container=(docker run --rm --init --network none --user "$(id -u):$(id -g)" --workdir /recipe
     --mount "type=bind,src=$recipe,dst=/recipe,readonly"
@@ -96,19 +112,6 @@ run_logged "$RUNNER_TEMP/gcc-build.log" "${container[@]}" "${native[@]}" \
     "$build_script" --root "$kit" --expected-glibc "$floor" --jobs "$jobs"
 
 check_upstream_modules() (
-    local test_image="${builder}-dejagnu"
-    # Install the harness in a separate image. Do not alter the builder or its package inventory.
-    run_logged "$RUNNER_TEMP/gcc-dejagnu-image.log" timeout --kill-after=15s 5m \
-        docker build --platform linux/amd64 --progress plain --tag "$test_image" \
-        --build-arg "BUILDER=$builder" - <<'DOCKERFILE'
-ARG BUILDER
-FROM ${BUILDER}
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends dejagnu \
-    && rm -rf /var/lib/apt/lists/*
-DOCKERFILE
-    trap 'docker image rm "$test_image" >/dev/null || true' EXIT
-
     local result=0 suffix reports="$work/build/gcc/move-module-tests/g++"
     (run_logged "$RUNNER_TEMP/gcc-dejagnu-check-g++.log" "${container[@]}" \
         --mount "type=bind,src=$work/source,dst=$kit/source,readonly" \
