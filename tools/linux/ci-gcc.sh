@@ -28,9 +28,9 @@ df -hP "$RUNNER_TEMP"
     || fail 'need at least 40 GiB free for a profiled bootstrap'
 work=$(mktemp -d "$RUNNER_TEMP/gcc-glibc${floor}.XXXXXX")
 readonly jobs=4
-kit="/opt/move-toolchains/gcc-16.2.0-move.5-glibc${floor}"
+kit="/opt/move-toolchains/gcc-16.2.0-move.6-glibc${floor}"
 output="$RUNNER_TEMP/artifacts"
-archive="gcc-16.2.0-move.5-linux-x86_64-glibc${floor}-unqualified.tar.gz"
+archive="gcc-16.2.0-move.6-linux-x86_64-glibc${floor}-unqualified.tar.gz"
 mkdir -p "$output" "$work/home"
 [[ ! -e "$output/$archive" && ! -e "$output/$archive.sha256" ]] || fail 'handoff archive already exists'
 
@@ -83,6 +83,22 @@ image_id=$(docker image inspect --format '{{.Id}}' "$builder")
     printf 'regression_node=%s\nregression_node_sha256=%s\n' "$node_release" "$node_sha256"
 } > "$work/builder-image.txt"
 
+if [[ "$floor" == 2.35 ]]; then
+    # Prepare the test-only dependencies before spending time on the bootstrap.
+    test_image="${builder}-dejagnu"
+    run_logged "$RUNNER_TEMP/gcc-dejagnu-image.log" timeout --kill-after=15s 5m \
+        docker build --platform linux/amd64 --progress plain --tag "$test_image" \
+        --build-arg "BUILDER=$builder" - <<'DOCKERFILE'
+ARG BUILDER
+FROM ${BUILDER}
+ARG DEBIAN_FRONTEND=noninteractive
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends dejagnu \
+    && rm -rf /var/lib/apt/lists/*
+DOCKERFILE
+    trap 'docker image rm "$test_image" >/dev/null || true' EXIT
+fi
+
 # Both the build and the public checks run without network access.
 container=(docker run --rm --init --network none --user "$(id -u):$(id -g)" --workdir /recipe
     --mount "type=bind,src=$recipe,dst=/recipe,readonly"
@@ -94,6 +110,30 @@ df -hP "$work" | tee "$RUNNER_TEMP/gcc-disk.log"
 run_logged "$RUNNER_TEMP/gcc-build.log" "${container[@]}" "${native[@]}" \
     bash -o pipefail -c 'bash "$@" | cat' _ \
     "$build_script" --root "$kit" --expected-glibc "$floor" --jobs "$jobs"
+
+check_upstream_modules() (
+    local result=0 suffix reports="$work/build/gcc/move-module-tests/g++"
+    (run_logged "$RUNNER_TEMP/gcc-dejagnu-check-g++.log" "${container[@]}" \
+        --mount "type=bind,src=$work/source,dst=$kit/source,readonly" \
+        --mount "type=bind,src=$work/install,dst=$kit/install,readonly" \
+        --mount "type=bind,src=$work/build,dst=$kit/build" \
+        --env HOME=/tmp --env USER=gcc-tests "$test_image" \
+        bash tools/linux/check-gcc-modules.sh "$kit") || result=$?
+
+    # Retain partial reports on failure too. Keep them out of the handoff archive.
+    for suffix in log sum; do
+        if [[ -f "$reports/g++.$suffix" ]]; then
+            cp -- "$reports/g++.$suffix" "$RUNNER_TEMP/gcc-dejagnu-g++.$suffix" \
+                || fail "could not retain the DejaGNU .$suffix report"
+        fi
+    done
+    return "$result"
+)
+
+module_checks=0
+if [[ "$floor" == 2.35 ]]; then
+    check_upstream_modules || module_checks=$?
+fi
 rm -rf -- "$work/build"
 
 check_public_regressions() {
@@ -160,9 +200,20 @@ fi
 # Trusted packaging must retain its full staged and extracted checks.
 (
     cd "$work"
+    printf '{"sourceRevision":"%s","sourceTree":"%s"}\n' "$revision" \
+        "$(git -C source rev-parse 'HEAD^{tree}')" > source.json
+    modules=gcc/testsuite/g++.dg/modules
     tar --sort=name --numeric-owner --owner=0 --group=0 -czf "$archive" \
-        install build.log builder-packages.txt builder-image.txt -C "$RUNNER_TEMP" "${logs[@]}"
+        install build.log builder-packages.txt builder-image.txt source.json \
+        -C source "$modules"/abi-empty-{1,2}_{a,b}.C "$modules/abi-empty-2.H" \
+        "$modules"/vla-{1,2}_{a,b}.C \
+        "$modules"/lambda-14_{a,b,c,d}.C \
+        "$modules"/local-static-1_{a,b,c}.C -C "$RUNNER_TEMP" "${logs[@]}"
     sha256sum "$archive" > "$archive.sha256"
     mv "$archive" "$archive.sha256" "$output/"
 )
 printf 'Unqualified build handoff: %s/%s\n' "$output" "$archive"
+if [[ -n ${GITHUB_OUTPUT:-} ]]; then
+    printf 'handoff_ready=true\n' >> "$GITHUB_OUTPUT"
+fi
+(( module_checks == 0 )) || fail 'the DejaGNU module gate failed. See the gcc-dejagnu logs.'

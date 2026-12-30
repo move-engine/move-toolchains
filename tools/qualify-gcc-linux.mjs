@@ -12,8 +12,8 @@ import {auditElfTree} from "./elf-compatibility.mjs";
 import {compareVersions, detectLinuxLibc} from "./host-compatibility.mjs";
 
 const scriptPath = fileURLToPath(import.meta.url);
-const expectedRevision = "e1f26923d0e863f1973bb35d3f98054c44073f7d";
-const expectedTree = "57881adbb0c2bdefc3a43be603faa34f653c34cb";
+const expectedRevision = "459b428ff0354c430137c97fd46f07c2d197fc1f";
+const expectedTree = "f395a1e6d25f6968e1b7c073bff14f91622bc591";
 const probeRevision = "06105d7c2cc9fa78c6db10231ace8c6847cadb67";
 
 function fail(message) {
@@ -90,7 +90,7 @@ async function compilerIdentity(install, environment) {
     const version = run(compiler, ["--version"], {env: environment});
     const fullVersion = run(compiler, ["-dumpfullversion"], {env: environment});
     const target = run(compiler, ["-dumpmachine"], {env: environment});
-    if (!version.includes("Move GCC 16.2.0 move.5)") ||
+    if (!version.includes("Move GCC 16.2.0 move.6)") ||
         fullVersion !== "16.2.0" || target !== "x86_64-pc-linux-gnu") {
         fail(`unexpected Move GCC identity: ${version.split(/\r?\n/)[0]}, ${target}`);
     }

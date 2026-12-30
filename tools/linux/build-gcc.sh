@@ -2,9 +2,9 @@
 
 set -Eeuo pipefail
 
-readonly expected_revision="e1f26923d0e863f1973bb35d3f98054c44073f7d"
-readonly expected_tree="57881adbb0c2bdefc3a43be603faa34f653c34cb"
-export SOURCE_DATE_EPOCH=1798444726
+readonly expected_revision="459b428ff0354c430137c97fd46f07c2d197fc1f"
+readonly expected_tree="f395a1e6d25f6968e1b7c073bff14f91622bc591"
+export SOURCE_DATE_EPOCH=1798602125
 
 root=""
 jobs="20"
@@ -19,7 +19,7 @@ usage() {
     cat <<'EOF'
 Usage: build-gcc.sh --root PATH --expected-glibc VERSION [--jobs N]
 
-Build the exact Move GCC 16.2.0 move.5 source already cloned at ROOT/source.
+Build the pinned Move GCC 16.2.0 VLA test compiler from ROOT/source.
 The source checkout must be clean at the pinned revision and tree. The script
 configures or incrementally reconfigures ROOT/build for the exact recipe, runs
 a release-checking profiled bootstrap, and installs the result without changing
@@ -126,7 +126,7 @@ configure_arguments=(
     "--disable-nls"
     "--disable-werror"
     "--with-system-zlib"
-    "--with-pkgversion=Move GCC 16.2.0 move.5"
+    "--with-pkgversion=Move GCC 16.2.0 move.6"
     "--with-bugurl=https://github.com/move-engine/gcc/issues"
     "--with-boot-ldflags=-static-libstdc++ -static-libgcc"
     "--with-stage1-ldflags=-static-libstdc++ -static-libgcc"

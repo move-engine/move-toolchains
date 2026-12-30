@@ -96,7 +96,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: unqualified-gcc-windows
-          path: D:/move5/*-unqualified.tar.gz*
+          path: D:/move6/*-unqualified.tar.gz*
           if-no-files-found: error
           retention-days: 7
           compression-level: 0
@@ -104,5 +104,12 @@ jobs:
         if: always()
         with:
           name: logs-gcc-windows
-          path: D:/move5/build.log
+          path: D:/move6/build.log
           retention-days: 7
+
+  abi:
+    needs: bootstrap
+    uses: ./.github/workflows/gcc-abi.yml
+    with:
+      profile: windows-x86_64-ucrt64
+      artifact: unqualified-gcc-windows

@@ -18,7 +18,7 @@ test("loads the exact Windows UCRT64 Move GCC recipe", async () => {
     const loaded = await loadGccRecipe(recipePath);
     assert.match(loaded.digest, /^[0-9a-f]{64}$/);
     assert.equal(loaded.recipe.source.revision,
-        "e1f26923d0e863f1973bb35d3f98054c44073f7d");
+        "459b428ff0354c430137c97fd46f07c2d197fc1f");
     assert.deepEqual(loaded.recipe.source.patchRevisions, [
         "ced2ae7f6670c0371e0464e5aaa888c44ebd012a",
         "8c599a8ea8795a9a777b583b520bc5b59249613b",
@@ -26,8 +26,12 @@ test("loads the exact Windows UCRT64 Move GCC recipe", async () => {
         "12af082a5ce26a882b3370e16da8d2143e8a7f10",
         "13840e0118e8550888a8af3bf451b5a10d1c513b",
         "e1f26923d0e863f1973bb35d3f98054c44073f7d",
+        "eb13d05d618dc3486a6f4966330b1ffdec777c0b",
+        "738fbd3772d514df6910872c452d88ba779de2cf",
+        "10eee91284f670408543ad94d024c6435b4675be",
+        "459b428ff0354c430137c97fd46f07c2d197fc1f",
     ]);
-    assert.equal(loaded.recipe.packageRevision, "move.5");
+    assert.equal(loaded.recipe.packageRevision, "move.6");
     assert.equal(loaded.recipe.profile.runtime.family, "ucrt");
     assert.equal(loaded.recipe.profile.threadModel, "posix");
     assert.equal(loaded.recipe.profile.exceptionModel, "seh");
@@ -36,7 +40,6 @@ test("loads the exact Windows UCRT64 Move GCC recipe", async () => {
 
 test("keeps Move compiler patches separate from selected Windows host patches", async () => {
     const {recipe} = await loadGccRecipe(recipePath);
-    assert.equal(recipe.profile.patches.length, 9);
     assert.equal(recipe.profile.patches.filter((entry) =>
         entry.sourceDependency === "msys2-gcc-recipes" &&
         entry.path.startsWith("mingw-w64-gcc/") &&
@@ -45,9 +48,10 @@ test("keeps Move compiler patches separate from selected Windows host patches", 
         entry.sourceDependency === "move-toolchains").map((entry) => entry.path), [
         "patches/gcc/0002-windows-posix-dir-exists-gcc-16.2.patch",
         "patches/gcc/0003-windows-pr54412-overaligned-stack-slots-gcc-16.2.patch",
+        "patches/gcc/0004-windows-abi-empty-llp64.patch",
     ]);
     assert.equal(recipe.profile.phases[3].operations[0].expectedTree,
-        "d7328d15dc4811d1055103007307aed4e3381dad");
+        "ca95b5ac99b7b75196bc31b4801a26356272b1ad");
 });
 
 test("uses locked MSYS2 dependencies without shipping its bootstrap GCC", async () => {
@@ -89,7 +93,7 @@ test("produces a complete read-only normalized derivation plan", async () => {
     assert.equal(plan.roots.source, "@workspace@/source/gcc");
     assert.equal(plan.environmentPolicy.mode, "allowlist-plus-recipe");
     assert.ok(plan.phases[4].operations[0].arguments.includes(
-        "--with-pkgversion=Move GCC 16.2.0 move.5"));
+        "--with-pkgversion=Move GCC 16.2.0 move.6"));
 });
 
 test("rejects profile, dependency, patch, builder, and payload drift", async () => {

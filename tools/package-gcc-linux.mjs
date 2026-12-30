@@ -22,10 +22,10 @@ import {
 
 const scriptPath = fileURLToPath(import.meta.url);
 const repositoryRoot = path.resolve(path.dirname(scriptPath), "..");
-const revision = "e1f26923d0e863f1973bb35d3f98054c44073f7d";
-const tree = "57881adbb0c2bdefc3a43be603faa34f653c34cb";
+const revision = "459b428ff0354c430137c97fd46f07c2d197fc1f";
+const tree = "f395a1e6d25f6968e1b7c073bff14f91622bc591";
 const version = "16.2.0";
-const packageRevision = "move.5";
+const packageRevision = "move.6";
 const probeRevision = "06105d7c2cc9fa78c6db10231ace8c6847cadb67";
 const probeTree = "bfe086d87ff2c5c84d4c899b497e7a704e7e85f1";
 const upstreamBaseRevision = "78d4ac73dd391005b895a6148cd9831e28e1208b";
@@ -35,9 +35,13 @@ const patchRevisions = [
     "b0f78bdbd68d027425a72161c7f8e16bbf81b9a5",
     "12af082a5ce26a882b3370e16da8d2143e8a7f10",
     "13840e0118e8550888a8af3bf451b5a10d1c513b",
+    "e1f26923d0e863f1973bb35d3f98054c44073f7d",
+    "eb13d05d618dc3486a6f4966330b1ffdec777c0b",
+    "738fbd3772d514df6910872c452d88ba779de2cf",
+    "10eee91284f670408543ad94d024c6435b4675be",
     revision,
 ];
-const sourceDateEpoch = 1798444726;
+const sourceDateEpoch = 1798602125;
 const configureArguments = Object.freeze([
     "--prefix=@install@",
     "--build=x86_64-pc-linux-gnu",
@@ -386,6 +390,7 @@ async function main() {
                 {id: "archive-runtime-closure", status: "passed"},
                 {id: "archive-reflection-and-modules", status: "passed"},
             ],
+            qualification: relocatedQualification.qualification,
             hostRuntime: relocatedQualification.hostRuntime,
         }));
         console.log(`package: ${archive}`);

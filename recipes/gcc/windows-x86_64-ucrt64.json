@@ -21,7 +21,7 @@
       "version": "2.47"
     }
   ],
-  "packageRevision": "move.5",
+  "packageRevision": "move.6",
   "profile": {
     "builder": {
       "bootstrapRuntimePackages": [
@@ -160,6 +160,14 @@
         "sourceDependency": "move-toolchains",
         "strip": 1,
         "target": "gcc"
+      },
+      {
+        "applyRoot": "@source@",
+        "blob": "dc29d19b48a8d753b5df4270cff208bb3c85cc8b",
+        "path": "patches/gcc/0004-windows-abi-empty-llp64.patch",
+        "sourceDependency": "move-toolchains",
+        "strip": 1,
+        "target": "gcc"
       }
     ],
     "phases": [
@@ -252,7 +260,7 @@
         "id": "prepare-gcc",
         "operations": [
           {
-            "expectedTree": "d7328d15dc4811d1055103007307aed4e3381dad",
+            "expectedTree": "ca95b5ac99b7b75196bc31b4801a26356272b1ad",
             "id": "prepare-gcc.apply-exact-patch-set",
             "kind": "apply-exact-patch-set",
             "mode": "git-apply-three-way-index",
@@ -317,7 +325,7 @@
               "--with-mpfr=@install@",
               "--with-mpc=@install@",
               "--with-isl=@install@",
-              "--with-pkgversion=Move GCC 16.2.0 move.5",
+              "--with-pkgversion=Move GCC 16.2.0 move.6",
               "--with-bugurl=https://github.com/move-engine/gcc/issues",
               "--with-gnu-as",
               "--with-gnu-ld",
@@ -417,13 +425,17 @@
       "b0f78bdbd68d027425a72161c7f8e16bbf81b9a5",
       "12af082a5ce26a882b3370e16da8d2143e8a7f10",
       "13840e0118e8550888a8af3bf451b5a10d1c513b",
-      "e1f26923d0e863f1973bb35d3f98054c44073f7d"
+      "e1f26923d0e863f1973bb35d3f98054c44073f7d",
+      "eb13d05d618dc3486a6f4966330b1ffdec777c0b",
+      "738fbd3772d514df6910872c452d88ba779de2cf",
+      "10eee91284f670408543ad94d024c6435b4675be",
+      "459b428ff0354c430137c97fd46f07c2d197fc1f"
     ],
     "repository": "https://github.com/move-engine/gcc.git",
-    "revision": "e1f26923d0e863f1973bb35d3f98054c44073f7d",
-    "tree": "57881adbb0c2bdefc3a43be603faa34f653c34cb",
+    "revision": "459b428ff0354c430137c97fd46f07c2d197fc1f",
+    "tree": "f395a1e6d25f6968e1b7c073bff14f91622bc591",
     "upstreamBaseRevision": "78d4ac73dd391005b895a6148cd9831e28e1208b"
   },
-  "sourceDateEpoch": 1798444726,
+  "sourceDateEpoch": 1798602125,
   "version": "16.2.0"
 }

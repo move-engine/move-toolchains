@@ -52,8 +52,14 @@ local-static fixes through `b0f78bdbd68d027425a72161c7f8e16bbf81b9a5`.
 The move.4 recipe adds the [annotation and import diagnostic fixes](https://github.com/move-engine/gcc/pull/4)
 at `12af082a5ce26a882b3370e16da8d2143e8a7f10`.
 The move.5 recipe adds the [class definition fix](https://github.com/move-engine/gcc/pull/9)
-at `e1f26923d0e863f1973bb35d3f98054c44073f7d`. The manifest pairs all three
-GCC archives with the same Clang tools as `toolchains-2026.12.27`.
+at `e1f26923d0e863f1973bb35d3f98054c44073f7d`.
+The move.6 recipe preserves empty class layout across module boundaries and
+fixes [imports that use variable-length array types](https://github.com/move-engine/gcc/pull/15)
+at `10eee91284f670408543ad94d024c6435b4675be`. It also
+[merges lambda members across module imports](https://github.com/move-engine/gcc/pull/18)
+at `459b428ff0354c430137c97fd46f07c2d197fc1f`.
+Rebuild compiled module interfaces when switching between move.5 and move.6. Each compiler rejects
+the other version's files. The Clang tools stay at `toolchains-2026.12.28`.
 Future updates merge a new
 upstream trunk checkpoint into `move`, resolve each feature independently,
 and cut a new exact release line when packages are promoted. None of these
@@ -292,9 +298,13 @@ Every packaged GCC artifact must pass from a clean module cache:
    reports both declarations without a compiler crash;
 7. `pr125302` in both import orders and `pr125302_part` across partitions
    to test member lookup when one import declares a class and another defines it;
-8. relocation and a path containing spaces;
-9. absence of build-tree paths and undeclared host runtime dependencies; and
-10. clean qualification on the profile's declared runtime floor.
+8. `abi-empty-1`, `abi-empty-2`, `vla-1` and `vla-2` compiled, linked and run
+   with C++26 and `-O2`;
+9. `lambda-14` in C++20 and C++26, including runtime results and compiler
+   output that confirms the reader matched the lambda members;
+10. relocation and a path containing spaces;
+11. absence of build-tree paths and undeclared host runtime dependencies; and
+12. clean qualification on the profile's declared runtime floor.
 
 The Windows profile additionally requires a Win64 AVX stack-slot alignment
 regression for GCC PR54412. The older MSYS2 `-mno-align-vector-insn` patch is
@@ -317,7 +327,7 @@ Dax exposes AVX but not AVX2. The native move.4 alignment test stopped with
 `0xC000001D` (illegal instruction). The staged and extracted packages passed
 that test under emulation. This result does not establish native AVX2 support.
 
-For GCC 16.2.0 move.3 through move.5 on Dax, set `MOVE_PR54412_SDE` to the full path
+For GCC 16.2.0 move.3 through move.6 on Dax, set `MOVE_PR54412_SDE` to the full path
 of Intel SDE 10.13.1's `sde.exe`. The Windows kit archive has SHA-256
 `74e626ede09b0baa5011fc9e51b58627ea92c3fc0bae5fd7db34b490f335f651`.
 The qualifier verifies the executable and runs the original AVX2 alignment
@@ -326,7 +336,7 @@ and extracted archive evidence record the emulated invocation. All other
 checks run directly on Windows. With the variable unset, the same AVX2
 test runs directly on the host. [Owner decision for move.3](https://github.com/move-engine/move-toolchains/pull/4#issuecomment-7420012086)
 
-For move.5, GitHub Actions must also run the alignment test on Windows with
+From move.5 onward, GitHub Actions must also run the alignment test on Windows with
 native AVX2 before publication. The job checks the SHA-256 digest of the
 draft ZIP against `toolchains.json` before it extracts the compiler.
 
