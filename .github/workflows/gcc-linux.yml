@@ -7,54 +7,6 @@ permissions:
   contents: read
 
 jobs:
-  lambda-control:
-    if: contains(github.event.head_commit.message, '[check-lambda-baseline]')
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    permissions:
-      actions: read
-      contents: read
-    steps:
-      - name: Fetch the exact earlier Linux bootstrap and public regression
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/18154628376/zip" > old.zip
-          echo '73421a8c4165fec07974fefdfb3edaefeeda866d7fbc6b3e07b7bebcb73ab262  old.zip' | sha256sum --check
-          unzip -q old.zip
-          archive=gcc-16.2.0-move.6-linux-x86_64-glibc2.38-unqualified.tar.gz
-          sha256sum --check "$archive.sha256"
-          tar -xzf "$archive" install source.json
-          jq -e '.sourceRevision=="10eee91284f670408543ad94d024c6435b4675be" and .sourceTree=="89e074c603d37fd2c679f0fe88e763982e32dc06"' source.json
-          for part in a b c d; do
-            file=lambda-14_$part.C
-            curl --fail --silent --show-error "https://raw.githubusercontent.com/move-engine/gcc/459b428ff0354c430137c97fd46f07c2d197fc1f/gcc/testsuite/g%2B%2B.dg/modules/$file" > "$file"
-          done
-      - name: Require the original module reader failure in both language modes
-        run: |
-          set -euo pipefail
-          export LC_ALL=C LD_LIBRARY_PATH="$PWD/install/lib64:$PWD/install/lib"
-          cxx="$PWD/install/bin/g++"
-          "$cxx" --version
-          for std in c++20 c++26; do
-            mkdir "$std"
-            (
-              cd "$std"
-              flags=(-std="$std" -fmodules -fdiagnostics-color=never)
-              for part in a b c; do
-                "$cxx" "${flags[@]}" -c "../lambda-14_$part.C" -o "$part.o"
-              done
-              rc=0
-              "$cxx" "${flags[@]}" -c ../lambda-14_d.C -o d.o 2>errors || rc=$?
-              cat errors
-              [[ $rc == 1 && ! -e d.o ]]
-              grep -F 'Bad file data' errors
-              if grep -Ei 'internal compiler error|segmentation fault' errors; then exit 1; fi
-              echo "Confirmed reader failure: $std"
-            )
-          done
-
   bootstrap:
     if: contains(github.event.head_commit.message, '[build-gcc-linux]')
     strategy:
@@ -68,8 +20,10 @@ jobs:
         with:
           persist-credentials: false
       - name: Build GCC and run the public module regressions
+        id: build
         run: bash tools/linux/ci-gcc.sh '${{ matrix.glibc }}' --accept-cost
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: ${{ !cancelled() && steps.build.outputs.handoff_ready == 'true' }}
         with:
           name: unqualified-gcc-glibc${{ matrix.glibc }}
           path: ${{ runner.temp }}/artifacts/
@@ -80,7 +34,9 @@ jobs:
         if: always()
         with:
           name: logs-gcc-glibc${{ matrix.glibc }}
-          path: ${{ runner.temp }}/gcc-*.log
+          path: |
+            ${{ runner.temp }}/gcc-*.log
+            ${{ runner.temp }}/gcc-*.sum
           retention-days: 7
 
   abi:

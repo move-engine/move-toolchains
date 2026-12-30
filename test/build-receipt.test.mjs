@@ -156,7 +156,8 @@ test("move.6 requires every module regression in the installed receipt", async (
     const {receipt} = await writeBuildReceipt(root, {...input(), packageRevision: "move.5"});
     receipt.packageRevision = "move.6";
     const cases = receipt.qualification.cases;
-    const ids = ["gcc-abi-empty-1", "gcc-abi-empty-2", "gcc-vla-1", "gcc-vla-2"];
+    const ids = ["gcc-abi-empty-1", "gcc-abi-empty-2", "gcc-vla-1", "gcc-vla-2",
+        "gcc-lambda-14-cxx20", "gcc-lambda-14-cxx26"];
     for (const id of ids) cases.push({id, required: true, status: "passed"});
     validateBuildReceipt(receipt);
     for (const id of ids) {

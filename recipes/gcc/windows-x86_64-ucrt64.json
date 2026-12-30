@@ -260,7 +260,7 @@
         "id": "prepare-gcc",
         "operations": [
           {
-            "expectedTree": "20fef6536e6b07b3ffae0ea3c9e4c740453101a6",
+            "expectedTree": "ca95b5ac99b7b75196bc31b4801a26356272b1ad",
             "id": "prepare-gcc.apply-exact-patch-set",
             "kind": "apply-exact-patch-set",
             "mode": "git-apply-three-way-index",
@@ -428,13 +428,14 @@
       "e1f26923d0e863f1973bb35d3f98054c44073f7d",
       "eb13d05d618dc3486a6f4966330b1ffdec777c0b",
       "738fbd3772d514df6910872c452d88ba779de2cf",
-      "10eee91284f670408543ad94d024c6435b4675be"
+      "10eee91284f670408543ad94d024c6435b4675be",
+      "459b428ff0354c430137c97fd46f07c2d197fc1f"
     ],
     "repository": "https://github.com/move-engine/gcc.git",
-    "revision": "10eee91284f670408543ad94d024c6435b4675be",
-    "tree": "89e074c603d37fd2c679f0fe88e763982e32dc06",
+    "revision": "459b428ff0354c430137c97fd46f07c2d197fc1f",
+    "tree": "f395a1e6d25f6968e1b7c073bff14f91622bc591",
     "upstreamBaseRevision": "78d4ac73dd391005b895a6148cd9831e28e1208b"
   },
-  "sourceDateEpoch": 1798532629,
+  "sourceDateEpoch": 1798602125,
   "version": "16.2.0"
 }

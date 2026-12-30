@@ -37,7 +37,8 @@ test("move.6 requires relocated module results, not just aggregate success", () 
     validateReleaseEvidence(evidence, artifact, "move.5");
     const check = () => validateReleaseEvidence(evidence, artifact, "move.6");
     assert.throws(check, /missing GCC module qualification/);
-    const cases = ["gcc-abi-empty-1", "gcc-abi-empty-2", "gcc-vla-1", "gcc-vla-2"]
+    const cases = ["gcc-abi-empty-1", "gcc-abi-empty-2", "gcc-vla-1", "gcc-vla-2",
+        "gcc-lambda-14-cxx20", "gcc-lambda-14-cxx26"]
         .map(id => ({id, required: true, status: "passed"}));
     evidence.qualification = {schemaVersion: 1, cases};
     check();

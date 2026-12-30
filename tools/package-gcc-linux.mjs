@@ -22,8 +22,8 @@ import {
 
 const scriptPath = fileURLToPath(import.meta.url);
 const repositoryRoot = path.resolve(path.dirname(scriptPath), "..");
-const revision = "10eee91284f670408543ad94d024c6435b4675be";
-const tree = "89e074c603d37fd2c679f0fe88e763982e32dc06";
+const revision = "459b428ff0354c430137c97fd46f07c2d197fc1f";
+const tree = "f395a1e6d25f6968e1b7c073bff14f91622bc591";
 const version = "16.2.0";
 const packageRevision = "move.6";
 const probeRevision = "06105d7c2cc9fa78c6db10231ace8c6847cadb67";
@@ -38,9 +38,10 @@ const patchRevisions = [
     "e1f26923d0e863f1973bb35d3f98054c44073f7d",
     "eb13d05d618dc3486a6f4966330b1ffdec777c0b",
     "738fbd3772d514df6910872c452d88ba779de2cf",
+    "10eee91284f670408543ad94d024c6435b4675be",
     revision,
 ];
-const sourceDateEpoch = 1798532629;
+const sourceDateEpoch = 1798602125;
 const configureArguments = Object.freeze([
     "--prefix=@install@",
     "--build=x86_64-pc-linux-gnu",

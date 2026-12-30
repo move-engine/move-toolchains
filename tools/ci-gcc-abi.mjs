@@ -7,6 +7,7 @@ import path from "node:path";
 import {fileURLToPath} from "node:url";
 import {downloadExactHttpsAsset} from "./gcc-build-io.mjs";
 import {qualifyImportStd} from "./qualify-gcc-import-std.mjs";
+import {qualifyLambdaImports} from "./qualify-gcc-modules.mjs";
 
 const windows = process.platform === "win32";
 const exe = windows ? ".exe" : "";
@@ -48,8 +49,8 @@ async function prepare(root, profile) {
         assert.equal(source.sourceTree, recipe.source.tree);
         assert.equal(source.preparedTree, recipe.profile.phases[3].operations[0].expectedTree);
     } else {
-        assert.equal(source.sourceRevision, "10eee91284f670408543ad94d024c6435b4675be");
-        assert.equal(source.sourceTree, "89e074c603d37fd2c679f0fe88e763982e32dc06");
+        assert.equal(source.sourceRevision, "459b428ff0354c430137c97fd46f07c2d197fc1f");
+        assert.equal(source.sourceTree, "f395a1e6d25f6968e1b7c073bff14f91622bc591");
     }
     console.log(`${archive}: ${sha256}; baseline ${published.file}: ${published.sha256}`);
     writeFileSync(path.join(root, "inputs.json"), JSON.stringify({profile, archive, sha256, ...source,
@@ -129,6 +130,7 @@ async function qualify(root, profile) {
             checks.push(`${group}-${std}${optimization}`);
         }
     }
+    checks.push(...await qualifyLambdaImports(candidate.install, root, root, candidate.env));
     checks.push(...await qualifyImportStd(candidate.install, root, root, candidate.env));
     const format = path.join(root, "module linkage", "format" + exe);
     let runtime;

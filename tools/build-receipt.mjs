@@ -307,7 +307,8 @@ export function validateGccModuleQualification(packageRevision, qualification) {
         !Array.isArray(qualification.cases)) {
         fail("missing GCC module qualification");
     }
-    for (const id of ["gcc-abi-empty-1", "gcc-abi-empty-2", "gcc-vla-1", "gcc-vla-2"]) {
+    for (const id of ["gcc-abi-empty-1", "gcc-abi-empty-2", "gcc-vla-1", "gcc-vla-2",
+        "gcc-lambda-14-cxx20", "gcc-lambda-14-cxx26"]) {
         const matches = qualification.cases.filter(entry => entry.id === id);
         if (matches.length !== 1 || matches[0].required !== true || matches[0].status !== "passed") {
             fail(`missing required GCC module result: ${id}`);

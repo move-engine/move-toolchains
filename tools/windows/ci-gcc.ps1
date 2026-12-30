@@ -59,9 +59,9 @@ assert.equal(process.arch, 'x64');
 const baseline = mode === 'Baseline';
 const revision = baseline ? 'move.4' : 'move.6';
 const regressions = ['gcc-pr125302', 'gcc-pr125302_part', 'gcc-abi-empty-1', 'gcc-abi-empty-2',
-    'gcc-vla-1', 'gcc-vla-2'];
+    'gcc-vla-1', 'gcc-vla-2', 'gcc-lambda-14-cxx20', 'gcc-lambda-14-cxx26'];
 const sourceRevision = baseline ? '12af082a5ce26a882b3370e16da8d2143e8a7f10'
-    : '10eee91284f670408543ad94d024c6435b4675be';
+    : '459b428ff0354c430137c97fd46f07c2d197fc1f';
 const baselineRelease = '2bf5e3f898e29e3b907410e3797a812c8137c64a';
 const profile = 'windows-x86_64-ucrt64';
 const container = `gcc-16.2.0-${revision}`;
@@ -139,6 +139,7 @@ async function prepareTests(scratch, hostEnv) {
     if (!baseline) {
         const parts = ['a.C', 'b.C', 'c.C', 'd.C', 'e.C', 'f.C'];
         groups.pr125302 = groups.pr125302_part = parts;
+        groups['lambda-14'] = ['a.C', 'b.C', 'c.C', 'd.C'];
         for (const group of ['abi-empty-1', 'abi-empty-2', 'vla-1', 'vla-2']) {
             groups[group] = ['a.C', 'b.C'];
         }
